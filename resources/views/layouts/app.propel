@@ -62,6 +62,24 @@
         <div class="docs-content">
           @yield('content')
         </div>
+
+        <!-- Previous and next pages, in sidebar order. -->
+        @if ($pager.visible)
+          <nav class="docs-content mt-16 flex justify-between gap-4 border-t border-hairline pt-6" aria-label="Pages">
+            @if ($pager.prev)
+              <a href="{{ $pager.prev.href }}" class="group flex flex-col no-underline hover:no-underline">
+                <span class="text-sm text-text">Previous</span>
+                <span class="font-semibold text-accent group-hover:underline">{{ $pager.prev.label }}</span>
+              </a>
+            @endif
+            @if ($pager.next)
+              <a href="{{ $pager.next.href }}" class="group ml-auto flex flex-col text-right no-underline hover:no-underline">
+                <span class="text-sm text-text">Next</span>
+                <span class="font-semibold text-accent group-hover:underline">{{ $pager.next.label }}</span>
+              </a>
+            @endif
+          </nav>
+        @endif
       </main>
     </div>
   </body>

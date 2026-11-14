@@ -26,6 +26,8 @@ pub struct Group {
 pub struct Pager {
     pub prev: Option<Link>,
     pub next: Option<Link>,
+    /// True when there is a previous or a next page, so the layout shows the bar.
+    pub visible: bool,
 }
 
 /// Every page in the sidebar, in order. Previous and next follow this order.
@@ -77,11 +79,14 @@ impl DocPage {
         let links: Vec<Link> = nav.iter().flat_map(|group| group.links.clone()).collect();
         let index = links.iter().position(|link| link.href == path);
 
+        let prev = index
+            .and_then(|i| i.checked_sub(1))
+            .map(|i| links[i].clone());
+        let next = index.and_then(|i| links.get(i + 1).cloned());
         let pager = Pager {
-            prev: index
-                .and_then(|i| i.checked_sub(1))
-                .map(|i| links[i].clone()),
-            next: index.and_then(|i| links.get(i + 1).cloned()),
+            visible: prev.is_some() || next.is_some(),
+            prev,
+            next,
         };
 
         // The error page has no address of its own, so its canonical is the home.
