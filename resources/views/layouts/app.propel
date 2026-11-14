@@ -17,7 +17,12 @@
     <meta property="og:description" content="@yield('description', 'Mission Control is a WordPress-like CMS for the RocketBoost family, built on Propel, Ignite and Orbit. It is in development.')">
     <meta property="og:url" content="{{ $canonical }}">
     <meta property="og:locale" content="en_US">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="{{ $og_image }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The Mission Control banner: a rocket leaving a ring above the words ROCKETBOOST and MISSION CONTROL">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="{{ $og_image }}">
     <meta name="twitter:title" content="@yield('title') · Mission Control">
     <meta name="twitter:description" content="@yield('description', 'Mission Control is a WordPress-like CMS for the RocketBoost family, built on Propel, Ignite and Orbit. It is in development.')">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
