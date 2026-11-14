@@ -1,0 +1,14 @@
+@extends('layouts.app')
+
+@section('title')Home@endsection
+@section('description')Mission Control is the RocketBoost family's WordPress-like CMS, built on Propel, Ignite and Orbit. It is in development.@endsection
+
+@section('og_type')website@endsection
+@section('structured_data')@endsection
+
+@section('content')
+  <img src="{{ asset('resources/images/mission-control-logo.webp') }}" alt="RocketBoost Mission Control logo" class="mx-auto mb-8 block w-full max-w-[632px]" width="661" height="571" fetchpriority="high">
+  <h1>Mission Control</h1>
+  <p>Mission Control is the RocketBoost family's WordPress-like CMS. It is built on <a target="_new" rel="noopener" href="https://github.com/lajennylove/Propel">Propel</a> for views, <a target="_new" rel="noopener" href="https://github.com/lajennylove/Ignite">Ignite</a> for the admin panel and <a target="_new" rel="noopener" href="https://github.com/lajennylove/Orbit">Orbit</a> for the database, on <a target="_new" rel="noopener" href="https://rocket.rs">Rocket</a>, the Rust web framework.</p>
+  <p><strong>Status.</strong> Mission Control is in development. This site is its documentation, and it has only this page so far. The guides are written as the features they describe are built.</p>
+@endsection

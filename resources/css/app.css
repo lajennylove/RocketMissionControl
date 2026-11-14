@@ -1,0 +1,202 @@
+@import "tailwindcss";
+
+/* Design tokens, measured from the Astro docs (docs.astro.build), light theme.
+   Borders and spacing are close approximations. */
+@theme {
+    --font-sans: -apple-system, "system-ui", "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --color-text: #353841;
+    --color-heading: #111111;
+    --color-accent: #d33847;
+    --color-header: #f6f7f9;
+    --color-code-bg: #edeef3;
+    --color-code-text: #403f53;
+    /* Code tokens, measured from the Astro docs code blocks. */
+    --color-token-key: #096e72;
+    --color-token-string: #075457;
+    --color-token-literal: #8844ae;
+    --color-token-name: #3b61b0;
+    --color-token-comment: #5d6376;
+    --color-token-keyword: #984e4d;
+    --color-token-variable: #8c076c;
+    --color-hairline: #e1e4ea;
+}
+
+@layer base {
+    body {
+        @apply bg-white font-sans text-[16px] leading-7 text-text antialiased;
+    }
+
+    h1 {
+        @apply text-[42px] leading-tight font-semibold text-heading;
+    }
+
+    a {
+        @apply text-accent underline-offset-2 hover:underline;
+    }
+}
+
+@layer components {
+    /* The content column, the same width as the docs body text. */
+    .docs-content {
+        @apply max-w-[632px];
+    }
+
+    .docs-content h2 {
+        @apply mt-10 mb-3 text-2xl font-semibold text-heading;
+    }
+
+    .docs-content p {
+        @apply my-4;
+    }
+
+    .docs-content ul {
+        @apply my-4 list-disc space-y-1 pl-6;
+    }
+
+    /* Inline code: square corners, tinted background, accent text. */
+    .docs-content :not(pre) > code {
+        @apply bg-code-bg px-1.5 py-0.5 font-mono text-[13px] text-accent;
+    }
+
+    /* Code blocks: header-coloured panel, scrolls sideways on small screens. */
+    .docs-content pre {
+        @apply my-6 overflow-x-auto rounded-[1px] bg-header px-4 py-3 font-mono text-[14px] leading-6 text-code-text;
+    }
+
+    .docs-content pre code {
+        @apply font-mono text-[14px] leading-6;
+    }
+
+    /* @dump and @dd: each array or object folds, with its entries indented. */
+    .propel-dump-node > summary {
+        @apply cursor-pointer list-none;
+    }
+
+    .propel-dump-children {
+        @apply ml-4 border-l border-hairline pl-3;
+    }
+
+    /* Syntax colours for the code samples. These are Prism's token classes, so the
+       markup and the names stay standard. The colours are the Astro docs palette,
+       measured on docs.astro.build. Tokens Astro showed in no sample reuse the
+       nearest measured colour. */
+    .token.comment,
+    .token.prolog,
+    .token.doctype {
+        @apply text-token-comment;
+    }
+
+    .token.punctuation,
+    .token.operator {
+        @apply text-code-text;
+    }
+
+    .token.string,
+    .token.attr-value {
+        @apply text-token-string;
+    }
+
+    .token.tag,
+    .token.number,
+    .token.boolean {
+        @apply text-token-literal;
+    }
+
+    .token.attr-name,
+    .token.property {
+        @apply text-token-key;
+    }
+
+    .token.function,
+    .token.builtin,
+    .token.macro {
+        @apply text-token-name;
+    }
+
+    .token.keyword,
+    .token.directive {
+        @apply text-token-keyword;
+    }
+
+    .token.variable {
+        @apply text-token-variable;
+    }
+
+    /* @dump and @dd output, from the propel-dump class in propel_runtime. */
+    .propel-dump {
+        @apply my-6 overflow-x-auto rounded-[1px] bg-header px-4 py-3 font-mono text-[14px] leading-6 text-code-text;
+    }
+
+    .propel-dump-name {
+        @apply text-token-name;
+    }
+
+    .propel-dump-type {
+        @apply text-token-comment;
+    }
+
+    .propel-dump-key {
+        @apply text-token-key;
+    }
+
+    .propel-dump-string {
+        @apply text-token-string;
+    }
+
+    .propel-dump-literal {
+        @apply text-token-literal;
+    }
+
+    .sidebar-link {
+        @apply block rounded px-3 py-1.5 text-[15px] text-text no-underline hover:bg-header hover:text-heading;
+    }
+
+    .sidebar-heading {
+        @apply mt-6 mb-1 px-3 text-sm font-semibold text-heading;
+    }
+}
+
+/* Copy button and line numbers. Prism's toolbar and line-number CSS is unlayered,
+   so these rules sit outside @layer too: an unlayered rule beats a layered one. */
+.docs-content div.code-toolbar > .toolbar {
+    @apply opacity-100;
+}
+
+.docs-content div.code-toolbar > .toolbar .copy-to-clipboard-button {
+    @apply relative flex size-8 items-center justify-center rounded border border-black bg-white text-black hover:bg-hairline;
+}
+
+/* The copy icon is the first SVG and the check is the second. */
+.docs-content .copy-to-clipboard-button svg:nth-of-type(2) {
+    @apply hidden;
+}
+
+.docs-content .copy-to-clipboard-button[data-state="copied"] svg:nth-of-type(1) {
+    @apply hidden;
+}
+
+.docs-content .copy-to-clipboard-button[data-state="copied"] svg:nth-of-type(2) {
+    @apply block;
+}
+
+.docs-content .copy-tooltip {
+    @apply pointer-events-none absolute right-0 bottom-full mb-2 rounded bg-black px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 transition-opacity duration-150;
+}
+
+.docs-content .copy-to-clipboard-button:hover .copy-tooltip,
+.docs-content .copy-to-clipboard-button:focus-visible .copy-tooltip,
+.docs-content .copy-to-clipboard-button[data-state] .copy-tooltip {
+    @apply opacity-100;
+}
+
+.docs-content pre.line-numbers .line-numbers-rows > span::before {
+    @apply text-token-comment;
+}
+
+/* Prism's "table" token (the name in [table] headers) shares its name with
+   Tailwind's table utility, which would make the span a table box and break
+   the line. Unlayered, so it beats the utilities. */
+.docs-content .token.table {
+    display: inline;
+}

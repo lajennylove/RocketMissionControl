@@ -1,0 +1,17 @@
+[package]
+name = "rocket-mission-control"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+rocket = "0.5.2"
+propel_rocket = "0.2.0"
+propel_runtime = "0.2.0"
+propel_macros = "0.2.0"
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+propel_compiler = "0.2.0"
+
+[workspace]

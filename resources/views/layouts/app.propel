@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@yield('title') · Mission Control</title>
+    <link rel="icon" href="{{ asset('resources/images/favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('resources/images/favicon-32.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('resources/images/apple-touch-icon.png') }}">
+    <meta name="description" content="@yield('description', 'Mission Control is a WordPress-like CMS for the RocketBoost family, built on Propel, Ignite and Orbit. It is in development.')">
+    <meta name="robots" content="@yield('robots', 'index,follow')">
+    <link rel="canonical" href="{{ $canonical }}">
+    <meta name="theme-color" content="#3d50f5">
+    <meta property="og:site_name" content="Mission Control">
+    <meta property="og:type" content="@yield('og_type', 'article')">
+    <meta property="og:title" content="@yield('title') · Mission Control">
+    <meta property="og:description" content="@yield('description', 'Mission Control is a WordPress-like CMS for the RocketBoost family, built on Propel, Ignite and Orbit. It is in development.')">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:locale" content="en_US">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="@yield('title') · Mission Control">
+    <meta name="twitter:description" content="@yield('description', 'Mission Control is a WordPress-like CMS for the RocketBoost family, built on Propel, Ignite and Orbit. It is in development.')">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+  </head>
+  <body>
+    <header class="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-hairline bg-header px-6">
+      <label for="menu-toggle" class="cursor-pointer text-text md:hidden" aria-label="Toggle menu">
+        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18"/>
+        </svg>
+      </label>
+      <a href="/" class="flex items-center gap-2 font-bold text-heading no-underline hover:no-underline">
+        <img src="{{ asset('resources/images/mission-control-mark.webp') }}" alt="" class="h-10 w-auto">
+        Mission Control
+      </a>
+      <span class="hidden truncate text-[15px] text-text md:inline">The CMS for Rocket.rs</span>
+      <a href="https://rocketboost.rs" class="ml-auto shrink-0 text-[15px] text-link">rocketboost.rs</a>
+    </header>
+
+    <div class="mx-auto flex max-w-[1280px] flex-col md:flex-row">
+      <!-- The menu toggle. The label in the header controls it, and the sidebar
+           follows it with peer-checked, so no JavaScript is needed. -->
+      <input id="menu-toggle" type="checkbox" class="peer hidden">
+
+      <aside class="fixed inset-x-0 top-14 bottom-0 z-20 hidden overflow-y-auto border-hairline bg-white p-4 peer-checked:block md:sticky md:top-14 md:z-auto md:block md:h-[calc(100vh-3.5rem)] md:w-[300px] md:shrink-0 md:overflow-y-auto md:border-r md:bg-transparent md:p-6">
+        <nav>
+          @foreach (group in nav)
+            <p class="sidebar-heading">{{ $group.heading }}</p>
+            @foreach (link in group.links)
+              <a class="sidebar-link" href="{{ $link.href }}">{{ $link.label }}</a>
+            @endforeach
+          @endforeach
+        </nav>
+      </aside>
+
+      <main class="min-w-0 flex-1 px-6 py-10 md:px-12">
+        <div class="docs-content">
+          @yield('content')
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
