@@ -25,6 +25,22 @@ pub(crate) fn render_page(name: &str, context: &DocPage) -> PropelView {
     let assets = propel_runtime::Assets::new("public");
     let rendered = match name {
         "home" => compiled::home::render(context, &assets),
+        "docs.install" => compiled::docs::install::render(context, &assets),
+        "docs.admin" => compiled::docs::admin::render(context, &assets),
+        "docs.writing" => compiled::docs::writing::render(context, &assets),
+        "docs.media" => compiled::docs::media::render(context, &assets),
+        "docs.users" => compiled::docs::users::render(context, &assets),
+        "docs.settings" => compiled::docs::settings::render(context, &assets),
+        "docs.themes" => compiled::docs::themes::render(context, &assets),
+        "docs.template_hierarchy" => compiled::docs::template_hierarchy::render(context, &assets),
+        "docs.theme_supports" => compiled::docs::theme_supports::render(context, &assets),
+        "docs.child_themes" => compiled::docs::child_themes::render(context, &assets),
+        "docs.plugins" => compiled::docs::plugins::render(context, &assets),
+        "docs.plugin_manifest" => compiled::docs::plugin_manifest::render(context, &assets),
+        "docs.plugin_api" => compiled::docs::plugin_api::render(context, &assets),
+        "docs.plugin_migrations" => compiled::docs::plugin_migrations::render(context, &assets),
+        "docs.hooks" => compiled::docs::hooks::render(context, &assets),
+        "docs.rest_api" => compiled::docs::rest_api::render(context, &assets),
         "errors.not_found" => compiled::errors::not_found::render(context, &assets),
         other => panic!("no compiled view named `{other}`"),
     };

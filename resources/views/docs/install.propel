@@ -1,0 +1,62 @@
+@extends('layouts.app')
+
+@section('title')Installation@endsection
+@section('description')Install Mission Control: build the binary, start it, finish the three-step installer in the browser, and sign in to the admin.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Mission Control is one binary, <code>mission-control-app</code>. With no configuration it starts in <em>setup mode</em>, which serves only the installer. The installer asks for a database, then for the site and its administrator, then writes the configuration and restarts the site in normal mode. Nothing else needs to be set up first.</p>
+  <p>Every command and step on this page was run once against a fresh install of the current <code>dev</code> branch of Mission Control. See <a href="#verified">What was verified</a>.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>A Rust toolchain with Cargo, to build the binary.</li>
+    <li>A database. SQLite needs nothing else: the installer creates the file. MySQL, MariaDB and PostgreSQL need an empty database and a user who may create tables.</li>
+    <li>A folder to install in. It must be writable, and at least 100 MiB of disk must be free. The installer checks both.</li>
+  </ul>
+
+  <h2>Build the binary</h2>
+  <p>From the <code>MissionControl</code> repository:</p>
+  <pre class="line-numbers"><code class="language-bash">cargo build -p mission-control-app</code></pre>
+  <p>This builds a debug binary at <code>target/debug/mission-control-app</code>. Docker and systemd deployments are described in the repository's <code>README.md</code>; both start in setup mode the same way.</p>
+
+  <h2>Prepare the install folder</h2>
+  <p>The install folder holds <code>.env</code>, the SQLite file, <code>uploads/</code>, <code>themes/</code> and <code>plugins/</code>. Run the binary from it. Copy the repository's <code>themes/</code> folder into it, so the site has a theme to show:</p>
+  <pre class="line-numbers"><code class="language-bash">mkdir my-site &amp;&amp; cd my-site
+cp -R /path/to/MissionControl/themes .</code></pre>
+
+  <h2>Start in setup mode</h2>
+  <p>Start the binary in the install folder. The address and port are Rocket's own settings, <code>ROCKET_ADDRESS</code> and <code>ROCKET_PORT</code>:</p>
+  <pre class="line-numbers"><code class="language-bash">ROCKET_ADDRESS=127.0.0.1 ROCKET_PORT=8451 /path/to/mission-control-app</code></pre>
+  <p>While there is no <code>.env</code>, every visit to <code>/</code> redirects to <code>/mc-admin/install</code>. Setup mode is open to the first visitor, so finish it right away, or keep the port on <code>127.0.0.1</code> until you have.</p>
+
+  <h2>The installer</h2>
+  <p>The installer has three steps. Each form carries a token made when the process started, so a form cannot be sent from another site.</p>
+  <h3>Step 1: the database</h3>
+  <p>Choose SQLite (the default), MySQL, MariaDB or PostgreSQL. For a server database, give the database name, user, password, host and port. MySQL and MariaDB also accept a Unix socket path. The installer connects before it moves on, and a failed connection shows what to check on the same step. A database that already holds a site is refused as <em>Already Installed</em>. With SQLite there is nothing to fill in.</p>
+  <h3>Step 2: the site and its administrator</h3>
+  <p>Enter the site title, a username, the password twice, the email address and, if you want, <em>Discourage search engines from indexing this site</em>. The email address is the sign-in name and is also stored as the site's admin email. The password is never stored in the wizard's state, logged or echoed.</p>
+  <h3>Step 3: finished</h3>
+  <p>The installer runs the admin panel's migrations and Mission Control's own, stores the installer's options, creates the five roles (administrator, editor, author, contributor and subscriber), creates the administrator, creates the default category <em>Uncategorized</em> and stores the site address last. It writes <code>.env</code> as the last step, readable by its owner only, and never over an existing file. If anything fails before that, no <code>.env</code> exists and the installer can be run again.</p>
+  <p>The binary then restarts itself in normal mode. Started by hand, it replaces itself with the same arguments. Under systemd or in a container it exits with status 0, so the restart policy must cover a clean exit (<code>Restart=always</code>, or <code>--restart unless-stopped</code>).</p>
+
+  <h2>What the installer writes</h2>
+  <p><code>.env</code> holds two settings:</p>
+  <ul>
+    <li><code>DATABASE_URL</code>, the database connection.</li>
+    <li><code>IGNITE_SECRET_KEY</code>, the key that signs sessions.</li>
+  </ul>
+  <p>Both are secrets. Keep <code>.env</code> out of git and never copy it into a ticket or a chat. Other settings, such as <code>MC_ENV</code> and <code>MC_UPLOAD_MAX_BYTES</code>, are read from the same file when you add them.</p>
+
+  <h2>Sign in</h2>
+  <p>Open <code>/mc-admin/login</code> and sign in with the administrator's email address and password. A successful sign-in redirects to <code>/mc-admin</code>, the dashboard. After setup <code>/mc-admin/install</code> answers <em>Already Installed</em>, and <code>/up</code> answers 200 as a health check.</p>
+
+  <h2 id="console">Create more administrators from the console</h2>
+  <p>The same binary runs Ignite's console. Run it in the install folder, where <code>.env</code> is:</p>
+  <pre class="line-numbers"><code class="language-bash">echo "$PASSWORD" | mission-control-app ignite user create --email second@example.com --name second --password-stdin
+mission-control-app ignite user role add second@example.com administrator</code></pre>
+  <p>Without <code>--password-stdin</code> the command asks for the password twice without echoing it.</p>
+
+  <h2 id="verified">What was verified</h2>
+  <p>On a fresh SQLite install on port 8451: the build, the start in setup mode (<code>/</code> answered a redirect to <code>/mc-admin/install</code>), both installer steps, the restart into normal mode, <code>.env</code> mode 600 with the two settings, the sign-in, <code>/up</code> and the console commands above. The installer's MySQL, MariaDB and PostgreSQL choices were not run; the steps are the same and only the connection differs.</p>
+@endsection

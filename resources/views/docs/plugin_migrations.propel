@@ -1,0 +1,62 @@
+@extends('layouts.app')
+
+@section('title')Plugin migrations@endsection
+@section('description')How a Mission Control plugin ships its own database tables: the migrations export, the JSON format, the naming rules, and when migrations run and revert.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>A plugin cannot run code in the site, so it hands its migrations over as data. It exports <code>migrations()</code> (permission <code>migrations</code>, world <code>plugin-with-migrations</code>), which returns a JSON list. The site checks the whole list, builds each statement with Orbit's schema builder, renders it for the site's database, and runs it. This works on SQLite, MySQL, MariaDB and PostgreSQL, like a Laravel migration.</p>
+
+  <h2>The format</h2>
+  <p>A list of objects, each with a <code>name</code> and two lists of statements, <code>up</code> and <code>down</code>:</p>
+  <pre class="line-numbers"><code class="language-json">[
+  {
+    "name": "20261115000000_create_entries",
+    "up": [
+      {
+        "op": "create",
+        "table": "acme_forms__entries",
+        "columns": [
+          { "name": "id", "type": "id" },
+          { "name": "post_id", "type": "big_integer" },
+          { "name": "email", "type": "string", "length": 190 },
+          { "name": "note", "type": "text", "nullable": true }
+        ],
+        "foreign_keys": [
+          { "column": "post_id", "references": { "table": "posts", "column": "id" }, "on_delete": "cascade" }
+        ]
+      }
+    ],
+    "down": [
+      { "op": "drop", "table": "acme_forms__entries", "if_exists": true }
+    ]
+  }
+]</code></pre>
+  <p>The statements:</p>
+  <ul>
+    <li><code>create</code>: <code>table</code>, <code>columns</code>, and optionally <code>indexes</code>, <code>foreign_keys</code>, <code>primary</code> and <code>if_not_exists</code>.</li>
+    <li><code>alter</code>: <code>table</code> and <code>changes</code>, each one of <code>add_column</code>, <code>drop_column</code>, <code>rename_column</code>, <code>add_index</code>, <code>drop_index</code>, <code>add_foreign_key</code> and <code>drop_foreign_key</code>.</li>
+    <li><code>drop</code>: <code>table</code>, and optionally <code>if_exists</code>.</li>
+  </ul>
+  <p>A column is <code>{"name", "type", "nullable", "default", "length", "precision", "use_current", "primary"}</code>. The types are <code>id</code> (a column named <code>id</code>), <code>string</code> (255 characters unless <code>length</code> says otherwise), <code>text</code>, <code>medium_text</code>, <code>long_text</code>, <code>integer</code>, <code>big_integer</code>, <code>boolean</code>, <code>date_time</code>, <code>timestamp</code> and <code>binary</code>. A column is <code>NOT NULL</code> unless <code>nullable</code> is set. An index is <code>{"columns", "unique", "name"}</code>. A foreign key is <code>{"column", "references": {"table", "column"}, "on_delete", "on_update", "name"}</code> with the actions <code>cascade</code>, <code>restrict</code>, <code>set_null</code>, <code>set_default</code> and <code>no_action</code>. Raw SQL and changing a column in place are not offered.</p>
+
+  <h2>The rules</h2>
+  <ul>
+    <li><strong>Names.</strong> A migration's name is 14 digits, <code>_</code>, then lowercase letters, digits and <code>_</code>, at most 128 bytes. Every table, index and constraint name starts with the plugin's slug, with <code>-</code> turned into <code>_</code>, then <code>__</code>: the slug <code>acme-forms</code> gives <code>acme_forms__entries</code>. Every name, a column's too, is at most 63 bytes of lowercase letters, digits and <code>_</code>. No core table has <code>__</code> in its name and no slug has <code>_</code>, so a plugin can name neither a core table nor another plugin's.</li>
+    <li><strong>Foreign keys</strong> reference the plugin's own tables, or the <code>id</code> of the site's <code>posts</code>, <code>users</code> or <code>terms</code>, with <code>on_delete</code> <code>cascade</code> or <code>set_null</code>, so the site can always delete its own rows.</li>
+    <li><strong>Keys and defaults.</strong> A column in an index, unique, primary or foreign key is not <code>text</code>, <code>medium_text</code>, <code>long_text</code> or <code>binary</code>, and a <code>string</code> there is at most 768 characters. Those four types take no <code>default</code>, and a text default has no backslash.</li>
+    <li><strong>Bounds.</strong> At most 1 MiB of JSON, 256 migrations and 64 table names; per statement 128 columns, 64 indexes, 64 foreign keys and 256 changes.</li>
+  </ul>
+  <p>The whole list is checked, and every statement rendered for the site's database, before any of it runs. A list that breaks a rule refuses the activation and nothing runs.</p>
+
+  <h2>When they run</h2>
+  <ul>
+    <li><strong>On activation</strong>, before <code>init</code> and <code>activate</code>, so both find the tables. Pending migrations run in name order as one batch, and never twice. They are recorded in the table <code>plugin_migrations</code>.</li>
+    <li>If the database refuses a statement, that migration fails and the activation is refused. The migrations before it stay applied. SQLite and PostgreSQL roll the failed migration back whole; MySQL and MariaDB keep the DDL it ran before the failure.</li>
+    <li><strong>Deactivating</strong> keeps the tables. <strong>Deleting</strong> the plugin keeps them too, unless the owner asks to delete its data: then every migration it ran is reverted, newest first, with its <code>down</code> statements.</li>
+    <li>A plugin installed later under the slug of one deleted without its data finds the tables and their history.</li>
+  </ul>
+
+  <h2 id="verified">What was verified</h2>
+  <p>The format and the rules are those of the <code>migrations</code> interface in <code>wit/mission-control.wit</code> and the checks in <code>plugins/migrations.rs</code> on the <code>dev</code> branch. The example above was not run: that needs a plugin built to a component. Mission Control's own tests cover the migrations on SQLite and MariaDB.</p>
+@endsection

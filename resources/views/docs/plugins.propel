@@ -1,0 +1,41 @@
+@extends('layouts.app')
+
+@section('title')Plugin handbook@endsection
+@section('description')What a Mission Control plugin is, how it is installed, activated and removed, and where to find the manifest, the plugin API, migrations, hooks and REST pages.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>A Mission Control plugin is a WebAssembly component that runs in a sandbox, not code that runs inside the site. It cannot read the database, the disk or the network unless its manifest asks for that permission and the site's owner activates it. This is the difference from a WordPress plugin: the owner sees what a plugin may do before it runs, and a plugin that misbehaves is stopped and deactivated.</p>
+  <p>The pages of this handbook:</p>
+  <ul>
+    <li><a href="/docs/plugin-manifest">The manifest</a>: <code>plugin.toml</code>, its keys and the permissions.</li>
+    <li><a href="/docs/plugin-api">The plugin API</a>: what a plugin calls in the site and what the site calls in the plugin.</li>
+    <li><a href="/docs/plugin-migrations">Migrations</a>: a plugin's own database tables.</li>
+    <li><a href="/docs/hooks">Hook reference</a>: the actions and filters, with each WordPress equivalent.</li>
+    <li><a href="/docs/rest-api">REST API</a>: every route.</li>
+  </ul>
+
+  <h2>What a plugin is</h2>
+  <p>A zip file with:</p>
+  <ul>
+    <li><code>plugin.toml</code>, the manifest.</li>
+    <li><code>plugin.wasm</code>, the component, built against the WIT package <code>mission-control:plugin@0.1.0</code> (the file <code>wit/mission-control.wit</code> in the Mission Control repository).</li>
+    <li>Any files the plugin reads. A plugin may read its own files without a permission.</li>
+  </ul>
+  <p>The plugin API version is <code>0.1.0</code>. It changes with the WIT interface, not with Mission Control's own version. A manifest's <code>requires</code> names the oldest API version the plugin works with.</p>
+
+  <h2>Install, activate and remove</h2>
+  <p>The <em>Plugins</em> screen (<code>/mc-admin/plugins</code>) installs a plugin from a zip, lists installed plugins, and offers <em>Activate</em>, <em>Deactivate</em> and <em>Delete</em> for each. Installing unpacks the zip into the plugins folder (<code>MC_PLUGINS_DIR</code>, <code>plugins</code> by default) under the plugin's slug, without activating it. The install refuses a zip whose paths leave the folder, whose files are too large, whose manifest does not read, or whose component imports something the manifest does not grant.</p>
+  <ul>
+    <li><strong>Activate</strong> runs the plugin's migrations, then its <code>init</code> and <code>activate</code> functions. If <code>activate</code> fails, the activation is refused and the owner sees the message. If <code>init</code> fails, the plugin is deactivated and the owner is told.</li>
+    <li><strong>Deactivate</strong> runs <code>deactivate</code>, removes the plugin's hooks and registered types, and keeps its tables.</li>
+    <li><strong>Delete</strong> removes the plugin's folder. The tables it made are kept unless the owner asks to delete its data too, which reverts its migrations.</li>
+    <li>A plugin that fails while it runs (an error, or it uses up its time or memory) is deactivated and the owner is told, as WordPress's recovery mode does.</li>
+  </ul>
+
+  <h2>Mail: a plugin that ships with Mission Control</h2>
+  <p>The <code>mail</code> plugin sends the site's mail through SMTP or through one of the mail APIs. It is in the <code>plugins</code> folder of a fresh install, inactive. Its manifest is a real example of <code>hosts</code>, <code>settings</code> and the <code>http</code>, <code>smtp</code> and <code>settings</code> permissions.</p>
+
+  <h2 id="verified">What was verified</h2>
+  <p>On the fresh install the Plugins screen answered 200 and listed <em>Mail</em>; <code>POST /mc-admin/plugins/mail/actions/activate</code> redirected back and the list then showed <em>Mail</em> as <em>Active</em> with a <em>Deactivate</em> button. Installing a zip and deleting a plugin were not run, because no second plugin was built. Building a plugin was not run either.</p>
+@endsection

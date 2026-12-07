@@ -1,0 +1,132 @@
+@extends('layouts.app')
+
+@section('title')Theme structure@endsection
+@section('description')How a Mission Control theme is laid out: the folder, theme.toml, the layout contract, page templates, assets, and the two themes that ship with the CMS.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>A theme is a folder in the themes folder (<code>MC_THEMES_DIR</code>, <code>themes</code> by default). The folder name is the theme's slug. Templates are <a target="_new" rel="noopener" href="https://github.com/lajennylove/Propel">Propel</a> files. The examples on these pages are the two themes that ship with Mission Control, <code>default</code> and <code>twentytwentysix</code>, and a small child theme. Each was built and rendered on a fresh install (see <a href="#verified">What was verified</a>).</p>
+
+  <h2>The folder</h2>
+  <table>
+    <thead><tr><th>Path</th><th>Purpose</th><th>WordPress</th></tr></thead>
+    <tbody>
+      <tr><td><code>theme.toml</code></td><td>The manifest. Required.</td><td>The header of <code>style.css</code></td></tr>
+      <tr><td><code>index.propel</code></td><td>The fallback for every request.</td><td><code>index.php</code></td></tr>
+      <tr><td><code>single</code>, <code>page</code>, <code>archive</code>, <code>home</code>, <code>search</code>, <code>404</code></td><td>Templates of the <a href="/docs/template-hierarchy">hierarchy</a>, each a <code>.propel</code> file.</td><td>The same names</td></tr>
+      <tr><td><code>layouts/app.propel</code></td><td>The layout the templates extend with <code>@@extends('layouts.app')</code>.</td><td><code>header.php</code> and <code>footer.php</code></td></tr>
+      <tr><td><code>partials/</code></td><td>Pieces included with <code>@@include('partials.header')</code>.</td><td><code>get_template_part</code></td></tr>
+      <tr><td><code>templates/</code></td><td>Page templates.</td><td>Page templates</td></tr>
+      <tr><td><code>screenshot.png</code></td><td>The card on the Themes screen (at most 4 MiB; <code>.gif</code>, <code>.jpg</code>, <code>.jpeg</code> and <code>.webp</code> also work).</td><td><code>screenshot.png</code></td></tr>
+      <tr><td><code>resources/</code>, <code>package.json</code>, <code>vite.config.js</code></td><td>The sources of the CSS and JavaScript, and their Vite build.</td><td>None</td></tr>
+      <tr><td><code>public/build/</code></td><td>The built files, served at <code>/themes/&lt;slug&gt;/build/</code>.</td><td>None</td></tr>
+    </tbody>
+  </table>
+
+  <h2>theme.toml</h2>
+  <p>The manifest replaces the comment at the top of WordPress's <code>style.css</code>. It is read strictly: an unknown key is refused by name. This is the manifest of the <code>default</code> theme:</p>
+  <pre class="line-numbers"><code class="language-toml">name = "Default"
+author = "RocketBoost"
+author_uri = "https://rocketboost.rs"
+version = "1.0.0"
+description = "The default theme shipped with Mission Control."
+license = "GPL-2.0-or-later"
+requires = "0.1"
+supports = ["title-tag", "menus", "widgets", "post-thumbnails", "html5", "responsive-embeds"]
+tags = ["blog", "one-column", "custom-menu", "featured-images"]
+
+[menus]
+primary = "Primary menu"
+
+[sidebars]
+footer = "Footer"</code></pre>
+  <table>
+    <thead><tr><th>Key</th><th>Meaning</th><th>WordPress</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code></td><td>Required.</td><td>Theme Name</td></tr>
+      <tr><td><code>author</code>, <code>author_uri</code>, <code>version</code>, <code>description</code></td><td>Shown on the Themes screen. An author address is linked only when it is <code>http</code> or <code>https</code>.</td><td>The same headers</td></tr>
+      <tr><td><code>license</code></td><td>An SPDX name such as <code>GPL-2.0-or-later</code>.</td><td>License</td></tr>
+      <tr><td><code>requires</code>, <code>tested</code></td><td>The oldest and the newest Mission Control version.</td><td>Requires at least, Tested up to</td></tr>
+      <tr><td><code>template</code></td><td>The parent theme's slug. See <a href="/docs/child-themes">Child themes</a>.</td><td>Template</td></tr>
+      <tr><td><code>supports</code></td><td>See <a href="/docs/theme-supports">Theme supports</a>.</td><td><code>add_theme_support</code></td></tr>
+      <tr><td><code>tags</code></td><td>At most 20 tags of at most 40 characters.</td><td>Tags</td></tr>
+      <tr><td><code>[menus]</code></td><td><code>location = "Description"</code>. Read in templates as <code>menus.&lt;location&gt;</code>.</td><td><code>register_nav_menus</code></td></tr>
+      <tr><td><code>[sidebars]</code></td><td><code>id = "Name"</code>. Read as <code>sidebars.&lt;id&gt;</code>.</td><td><code>register_sidebar</code></td></tr>
+      <tr><td><code>[image_sizes]</code></td><td><code>name = { width = 1200, height = 800, crop = true }</code>.</td><td><code>add_image_size</code></td></tr>
+    </tbody>
+  </table>
+  <p>Menu location and widget area ids are lowercase letters, digits and <code>_</code>, starting with a letter or <code>_</code>, because a Propel path cannot read a <code>-</code>.</p>
+
+  <h2>The layout contract</h2>
+  <p>Every layout must print three values that Mission Control prepares, as a WordPress theme calls <code>wp_head()</code>, <code>wp_body_open()</code> and <code>wp_footer()</code>. Print them raw, not escaped, or the tags show as text:</p>
+  <table>
+    <thead><tr><th>Variable</th><th>Where</th><th>WordPress</th></tr></thead>
+    <tbody>
+      <tr><td><code>$head</code></td><td>Inside <code>&lt;head&gt;</code>. Required.</td><td><code>wp_head()</code></td></tr>
+      <tr><td><code>$body_open</code></td><td>Right after <code>&lt;body&gt;</code>. Recommended.</td><td><code>wp_body_open()</code></td></tr>
+      <tr><td><code>$footer</code></td><td>Just before <code>&lt;/body&gt;</code>. Required.</td><td><code>wp_footer()</code></td></tr>
+    </tbody>
+  </table>
+  <p>The layout of the <code>default</code> theme is a complete example:</p>
+  <pre class="line-numbers"><code class="language-blade">&lt;!doctype html&gt;
+&lt;html lang="@{{ $site.language }}"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+    &lt;title&gt;@{{ $document_title }}&lt;/title&gt;
+    @{!! $head !!}
+    @@stack('head')
+  &lt;/head&gt;
+  &lt;body class="@{{ $body_class }}"&gt;
+    @{!! $body_open !!}
+    @@include('partials.header')
+    @@yield('content')
+    @@include('partials.footer')
+    @{!! $footer !!}
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  <p><code>$head</code> holds the robots tag, the SEO tags and the tags for the theme's built CSS and JavaScript. A layout that leaves it out loses the SEO tags and the theme's own styles. Mission Control logs a warning at start for a template that does not print <code>$head</code> and <code>$footer</code>; the theme still loads.</p>
+  <p>Print values with <code>@{{ }}</code>, which escapes them. Use <code>@{!! !!}</code> only for what Mission Control prepared as safe HTML: <code>$head</code>, <code>$body_open</code>, <code>$footer</code>, a post's <code>content</code> and <code>excerpt</code>, and widget content. Values are prepared in Rust, so a template reads them rather than computing them.</p>
+
+  <h2>A template</h2>
+  <p>This is the <code>default</code> theme's <code>index.propel</code>:</p>
+  <pre class="line-numbers"><code class="language-blade">@@extends('layouts.app')
+
+@@section('content')
+&lt;main id="primary" class="site-main site-container" data-template="index"&gt;
+  @@if ($post)
+  @@include('partials.entry')
+  @@else
+  @@include('partials.loop')
+  @@endif
+&lt;/main&gt;
+@@endsection</code></pre>
+
+  <h2 id="page-templates">Page templates</h2>
+  <p>A file in the theme folder, or one folder below it, is a page template when its header has a <code>Template Name:</code> line in a Propel comment. The page form offers it next to <em>Default template</em>. A <code>Template Post Type:</code> line that does not list <code>page</code> keeps it off the page form. The stored value is the file name without <code>.propel</code>, for example <code>templates/page-no-title</code>.</p>
+  <pre class="line-numbers"><code class="language-blade">@{{-- Template Name: Landing --}}
+@@extends('layouts.app')
+
+@@section('content')
+&lt;main&gt;&lt;h1&gt;@{{ $post.title }}&lt;/h1&gt;&lt;/main&gt;
+@@endsection</code></pre>
+  <p>Mission Control scans a theme for page templates once, when it loads the theme. A template file added later is listed after a restart.</p>
+
+  <h2>CSS and JavaScript</h2>
+  <p>A theme with <code>package.json</code> and <code>vite.config.js</code> builds its assets with Vite. In the theme's folder:</p>
+  <pre class="line-numbers"><code class="language-bash">npm install
+npm run build</code></pre>
+  <p><code>npm run dev</code> starts the Vite dev server instead. The build writes <code>public/build/</code> and copies <code>resources/images</code> and <code>resources/fonts</code> into <code>public/build/resources</code>. Reference a built file with <code>@{{ asset('resources/images/x.svg') }}</code>. A theme works unbuilt; its CSS is simply missing. Built files are served at once, without a restart.</p>
+
+  <h2>Activate a theme</h2>
+  <p>On <em>Appearance &rsaquo; Themes</em> (<code>/mc-admin/themes</code>) each theme is a card with <em>Activate</em> and <em>Live Preview</em>. Activating stores the <code>stylesheet</code> option and the front end changes at once. A new site starts with <code>twentytwentysix</code>.</p>
+
+  <h2>The shipped themes</h2>
+  <ul>
+    <li><strong>Twenty Twenty-Six</strong> (<code>twentytwentysix</code>): the default for a new site, modelled on WordPress's Twenty Twenty-Five. It supports <code>title-tag</code>, <code>menus</code>, <code>post-thumbnails</code>, <code>custom-logo</code>, <code>widgets</code>, <code>html5</code>, <code>responsive-embeds</code> and <code>automatic-feed-links</code>, has a <code>theme.json</code> and one page template, <code>templates/page-no-title</code>.</li>
+    <li><strong>Default</strong> (<code>default</code>): a plain blog layout built with Tailwind CSS and Vite, with one menu (<code>primary</code>) and one widget area (<code>footer</code>).</li>
+  </ul>
+
+  <h2 id="verified">What was verified</h2>
+  <p>On the fresh install, both shipped themes were built with <code>npm install</code> and <code>npm run build</code> in their folders, and the <code>default</code> theme's built stylesheet was served (200) at <code>/themes/default/build/assets/&lt;file&gt;.css</code>. Each theme was activated and rendered: for <code>default</code> the home page, a post and the search page answered 200 and a missing address 404; for <code>twentytwentysix</code> the home page and a post answered 200. The child theme on <a href="/docs/child-themes">Child themes</a> and the page template above were rendered too.</p>
+@endsection

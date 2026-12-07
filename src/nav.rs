@@ -31,8 +31,6 @@ pub struct Pager {
 }
 
 /// Every page in the sidebar, in order. Previous and next follow this order.
-/// The site has only its home page so far. The guides are added with the
-/// Mission Control features they describe.
 fn groups() -> Vec<Group> {
     let group = |heading: &str, links: &[(&str, &str)]| Group {
         heading: heading.into(),
@@ -45,7 +43,51 @@ fn groups() -> Vec<Group> {
             .collect(),
     };
 
-    vec![group("Getting started", &[("/", "Home")])]
+    vec![
+        group(
+            "Getting started",
+            &[("/", "Home"), ("/docs/install", "Installation")],
+        ),
+        group(
+            "Using Mission Control",
+            &[
+                ("/docs/admin", "The admin"),
+                ("/docs/writing", "Writing"),
+                ("/docs/media", "Media"),
+                ("/docs/users", "Users"),
+                ("/docs/settings", "Settings"),
+            ],
+        ),
+        group(
+            "Themes",
+            &[
+                ("/docs/themes", "Theme structure"),
+                ("/docs/template-hierarchy", "Template hierarchy"),
+                ("/docs/theme-supports", "Theme supports"),
+                ("/docs/child-themes", "Child themes"),
+            ],
+        ),
+        group(
+            "Plugins",
+            &[
+                ("/docs/plugins", "Plugin handbook"),
+                ("/docs/plugin-manifest", "The manifest"),
+                ("/docs/plugin-api", "The plugin API"),
+                ("/docs/plugin-migrations", "Migrations"),
+                ("/docs/hooks", "Hook reference"),
+                ("/docs/rest-api", "REST API"),
+            ],
+        ),
+    ]
+}
+
+/// The title of the page at `path`, or `None` when the sidebar does not list it.
+pub fn title(path: &str) -> Option<String> {
+    groups()
+        .into_iter()
+        .flat_map(|group| group.links)
+        .find(|link| link.href == path)
+        .map(|link| link.label)
 }
 
 /// The address of every page in the sidebar, in order. The sitemap lists them.

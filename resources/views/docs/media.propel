@@ -1,0 +1,26 @@
+@extends('layouts.app')
+
+@section('title')Media@endsection
+@section('description')Upload and manage files in Mission Control: the media library, the upload limit, alternative text, and where files are stored.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Uploads are posts of the <code>attachment</code> type. The library is at <code>/mc-admin/attachment</code>.</p>
+
+  <h2>Upload a file</h2>
+  <p>Open <em>Media &rsaquo; Add new</em> (<code>/mc-admin/attachment/new</code>), choose a file and send the form. The page shows the maximum size (64 MB unless <code>MC_UPLOAD_MAX_BYTES</code> says otherwise). The same checks and the same limit apply to uploads from the editor's <em>Add Media</em> picker and from the REST API. Only WordPress's allowed file types are accepted. Files are stored in <code>uploads/YYYY/MM/</code> inside the install folder and are served at <code>/mc-content/uploads/</code>.</p>
+  <p>After an upload the admin opens the item's edit screen.</p>
+
+  <h2>Edit an item</h2>
+  <p>An item has a <strong>Title</strong>, <strong>Alt</strong> text, <strong>Caption</strong> and <strong>Description</strong>. Alt text is returned by the REST API as <code>alt_text</code>, and the title as <code>title.rendered</code>. Use alt text on every image that carries meaning.</p>
+
+  <h2>The library</h2>
+  <p>The library opens as a grid of thumbnails with a search and an item details panel. <code>?mode=list</code> opens the list instead, with each file's title, file name, type, author and upload date. Search covers titles, captions, descriptions and file names. <em>Delete</em> removes the item, its file and its resized copies for good: media has no trash.</p>
+  <p>Image sizes come from <em>Settings &rsaquo; Media</em> and the active theme's <code>[image_sizes]</code>, and apply to the next upload.</p>
+
+  <h2>Who may use it</h2>
+  <p>Any user with the <code>upload_files</code> capability, as in WordPress. On the fresh install a user with the author role could open the library.</p>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install: a PNG uploaded with <code>POST /mc-admin/attachment/new</code> (303 to the item's edit screen); the file appeared in the list view and in <code>/mc-json/mc/v2/media</code>, stored at <code>uploads/2026/12/pic.png</code>; saving the item with a title and alt text showed in the REST API as <code>alt_text</code> and <code>title.rendered</code>.</p>
+@endsection

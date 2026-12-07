@@ -1,0 +1,48 @@
+@extends('layouts.app')
+
+@section('title')Child themes@endsection
+@section('description')Make a child theme in Mission Control: the template key, how templates are found, and a working example that extends Twenty Twenty-Six.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>A child theme changes a parent theme without copying it. The child names its parent's slug in <code>template</code>, and the parent is the folder of that name beside it in the themes folder. Only one level is supported: a parent cannot have a parent.</p>
+
+  <h2>An example</h2>
+  <p>Create <code>themes/my-child/theme.toml</code>:</p>
+  <pre class="line-numbers"><code class="language-toml">name = "My Child"
+version = "0.1.0"
+description = "A child of Twenty Twenty-Six."
+license = "GPL-2.0-or-later"
+template = "twentytwentysix"</code></pre>
+  <p>Add <code>themes/my-child/single.propel</code> to replace the parent's template for posts. It extends the parent's layout, because layouts are found through the parent too:</p>
+  <pre class="line-numbers"><code class="language-blade">@@extends('layouts.app')
+
+@@section('content')
+&lt;main&gt;
+  &lt;article id="post-@{{ $post.id }}" class="@{{ $post.classes }}"&gt;
+    &lt;p&gt;Child theme single template.&lt;/p&gt;
+    &lt;h1&gt;@{{ $post.title }}&lt;/h1&gt;
+    @{!! $post.content !!}
+  &lt;/article&gt;
+&lt;/main&gt;
+@@endsection</code></pre>
+  <p>Then add <code>themes/my-child/templates/landing.propel</code>, a page template of the child:</p>
+  <pre class="line-numbers"><code class="language-blade">@{{-- Template Name: Landing --}}
+@@extends('layouts.app')
+
+@@section('content')
+&lt;main&gt;&lt;h1&gt;@{{ $post.title }}&lt;/h1&gt;&lt;p&gt;Landing template.&lt;/p&gt;&lt;/main&gt;
+@@endsection</code></pre>
+  <p>Activate <em>My Child</em> on <em>Appearance &rsaquo; Themes</em>.</p>
+
+  <h2>How templates are found</h2>
+  <ul>
+    <li>For each name in the <a href="/docs/template-hierarchy">hierarchy</a>, the child's file wins, then the parent's.</li>
+    <li><code>@@extends</code> and <code>@@include</code> look in the child, then in the parent, and nowhere else on disk.</li>
+    <li>The Template field of the page form lists the child's page templates and the parent's. A child file with the same name replaces the parent's.</li>
+  </ul>
+  <p>A child theme does not need a <code>screenshot.png</code>, but without one its card on the Themes screen is blank.</p>
+
+  <h2>What was verified</h2>
+  <p>The example above was created on the fresh install and activated. A post then rendered the child's <code>single</code> (<em>Child theme single template.</em>) inside the parent's layout, and the home page still rendered. The Landing template was not listed on the page form until the site was restarted, and after the restart a page using it rendered <em>Landing template.</em> A child theme with no assets has nothing to build.</p>
+@endsection

@@ -1,0 +1,53 @@
+@extends('layouts.app')
+
+@section('title')Template hierarchy@endsection
+@section('description')Which template file Mission Control renders for each kind of request, most specific first, as in WordPress's template hierarchy.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>For every request Mission Control builds a list of template names, most specific first, and renders the first file the theme has. <code>index</code> ends every list. A child theme's file wins over its parent's. The rules follow WordPress's template loader, with the file names written as <code>.propel</code>.</p>
+
+  <table>
+    <thead><tr><th>Request</th><th>Candidates, in order</th></tr></thead>
+    <tbody>
+      <tr><td>Not found</td><td><code>404</code>, <code>index</code></td></tr>
+      <tr><td>Search</td><td><code>search</code>, <code>index</code></td></tr>
+      <tr><td>Front page</td><td><code>front-page</code>, then the static page's rules or <code>home</code>, then <code>index</code></td></tr>
+      <tr><td>Posts page</td><td><code>home</code>, <code>index</code></td></tr>
+      <tr><td>Post</td><td>the chosen page template, <code>single-{type}-{slug}</code>, <code>single-{type}</code>, <code>single</code>, <code>singular</code>, <code>index</code></td></tr>
+      <tr><td>Page</td><td>the chosen page template, <code>page-{slug}</code>, <code>page-{id}</code>, <code>page</code>, <code>singular</code>, <code>index</code></td></tr>
+      <tr><td>Attachment</td><td>the file's MIME type names, <code>attachment</code>, then the rules for a post</td></tr>
+      <tr><td>Post type archive</td><td><code>archive-{type}</code>, <code>archive</code>, <code>index</code></td></tr>
+      <tr><td>Custom taxonomy term</td><td><code>taxonomy-{taxonomy}-{term}</code>, <code>taxonomy-{taxonomy}</code>, <code>taxonomy</code>, <code>archive</code>, <code>index</code></td></tr>
+      <tr><td>Category</td><td><code>category-{slug}</code>, <code>category-{id}</code>, <code>category</code>, <code>archive</code>, <code>index</code></td></tr>
+      <tr><td>Tag</td><td><code>tag-{slug}</code>, <code>tag-{id}</code>, <code>tag</code>, <code>archive</code>, <code>index</code></td></tr>
+      <tr><td>Author</td><td><code>author-{id}</code>, <code>author</code>, <code>archive</code>, <code>index</code></td></tr>
+      <tr><td>Date</td><td><code>date</code>, <code>archive</code>, <code>index</code></td></tr>
+    </tbody>
+  </table>
+  <p>A kind with no file falls through to the next one, so a post with no <code>single.propel</code> renders <code>singular</code>, then <code>index</code>.</p>
+
+  <h2>Differences from WordPress</h2>
+  <ul>
+    <li><code>author-{nicename}</code> is not tried: only the user's id is known to the loader.</li>
+    <li>The privacy policy page has no template of its own; it is a page like any other.</li>
+    <li>The deprecated <code>paged</code> template and embed templates are not used.</li>
+    <li>A name with <code>/</code> (other than a page template's one folder), <code>\</code>, <code>..</code> or a control character is dropped.</li>
+  </ul>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install, a child theme with one file per name below was activated, and each request rendered the file named:</p>
+  <table>
+    <thead><tr><th>Request</th><th>Rendered</th></tr></thead>
+    <tbody>
+      <tr><td><code>/nope/</code></td><td><code>404</code> (status 404)</td></tr>
+      <tr><td><code>/?s=hello</code></td><td><code>search</code></td></tr>
+      <tr><td><code>/category/uncategorized/</code></td><td><code>category</code></td></tr>
+      <tr><td><code>/</code></td><td><code>home</code></td></tr>
+      <tr><td><code>/hello-codex/</code></td><td><code>single-post</code> before <code>single</code>; with <code>single-post</code> removed, <code>single</code></td></tr>
+      <tr><td><code>/2026/</code></td><td><code>archive</code></td></tr>
+      <tr><td><code>/about/</code></td><td><code>page-about</code></td></tr>
+    </tbody>
+  </table>
+  <p>A page with a chosen page template rendered that template. The other rows of the table come from the loader's code and were not each rendered.</p>
+@endsection

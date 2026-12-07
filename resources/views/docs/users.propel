@@ -1,0 +1,38 @@
+@extends('layouts.app')
+
+@section('title')Users@endsection
+@section('description')Manage users in Mission Control: add and edit users, the five roles, the Roles screen, your own profile and the console.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Users are at <code>/mc-admin/users</code>. The screens need WordPress's capabilities: <code>list_users</code> to see the list, <code>create_users</code>, <code>edit_users</code> and <code>delete_users</code> to change it, and <code>promote_users</code> for the Roles screen. A user without one is refused (403).</p>
+
+  <h2>The list</h2>
+  <p>The list shows username, name, email, role and post count. It has a search, a view for each role with its count (for example <em>Administrator (1)</em>), <em>Change role to</em> bulk actions and <em>Delete</em> for each user.</p>
+
+  <h2>Add a user</h2>
+  <p>Open <em>Users &rsaquo; Add New User</em> (<code>/mc-admin/users/new</code>). Fill in the username, email, first and last name, website, password and role. After saving, the admin opens the user's edit screen.</p>
+
+  <h2>Roles</h2>
+  <table>
+    <thead><tr><th>Role</th><th>In short</th></tr></thead>
+    <tbody>
+      <tr><td>Administrator</td><td>Everything, including settings, users and plugins.</td></tr>
+      <tr><td>Editor</td><td>Publishes and edits every post and page, and manages categories.</td></tr>
+      <tr><td>Author</td><td>Publishes and edits their own posts, and uploads files.</td></tr>
+      <tr><td>Contributor</td><td>Writes their own posts, which are saved as pending until an editor publishes them.</td></tr>
+      <tr><td>Subscriber</td><td>Signs in and edits their own profile.</td></tr>
+    </tbody>
+  </table>
+  <p>Change a user's role on their edit screen, or with <em>Change role to</em> in the list. On <em>Users &rsaquo; Roles</em> an administrator edits the capabilities of each role. A plugin that defines post types may add its own capabilities there.</p>
+
+  <h2>Your profile</h2>
+  <p><em>Users &rsaquo; Your Profile</em> (<code>/mc-admin/profile</code>) edits your own name, email, display name and password, and manages <em>application passwords</em>, which the REST API accepts as HTTP Basic credentials. Application passwords work over HTTPS, or over plain HTTP when <code>MC_ENV=local</code> is set in <code>.env</code>.</p>
+
+  <h2>The console</h2>
+  <p>The first administrator is made by the installer. Further users can be made from the console. See <a href="/docs/install#console">Installation</a>.</p>
+  <pre class="line-numbers"><code class="language-bash">mission-control-app ignite user role add second@example.com administrator</code></pre>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install: a user was added with the author role (<code>POST /mc-admin/users</code>, 303 to the edit screen) and signed in; changing the role to editor showed as <em>Editor (1)</em> in the list; the user was deleted and no longer listed; the console created a second administrator with <code>--password-stdin</code> and added the role. The Roles screen answered 200 and lists the roles. Application passwords were not created in this run.</p>
+@endsection

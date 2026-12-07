@@ -1,0 +1,49 @@
+@extends('layouts.app')
+
+@section('title')Hook reference@endsection
+@section('description')Every action and filter Mission Control fires, with the WordPress hook each one replaces, its kind and its payload.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Mission Control has WordPress's actions and filters. The rule for names is simple: WordPress's name with the <code>mc_</code> prefix, as <code>wp_head</code> becomes <code>mc_head</code>. A hook that belongs to a WordPress plugin keeps its name under the prefix (<code>acf/load_value</code> becomes <code>mc_acf_load_value</code>). Callbacks run in priority order: a lower priority runs first, 10 is the default, and equal priorities run in the order they were added. An action runs every callback. A filter passes its value through each callback in turn.</p>
+  <p>A test in this site's repository compares the table below with the constants in <code>names.rs</code> in the Mission Control source. A hook added to the code without a row here fails that test. See <a href="#verified">What was verified</a>.</p>
+
+  <h2>Hooks fired by Mission Control</h2>
+  <table id="hook-table">
+    <thead><tr><th>Hook</th><th>WordPress</th><th>Kind</th><th>Payload (action) or value and arguments (filter)</th><th>When</th></tr></thead>
+    <tbody>
+      <tr data-hook="mc_head"><td><code>mc_head</code></td><td><code>wp_head</code></td><td>action</td><td>HeadArgs</td><td>prints into the &lt;head&gt; (priority 1 robots, 8 styles and scripts, 10 the rest).</td></tr>
+      <tr data-hook="mc_footer"><td><code>mc_footer</code></td><td><code>wp_footer</code></td><td>action</td><td>HeadArgs</td><td>prints before &lt;/body&gt;.</td></tr>
+      <tr data-hook="mc_body_open"><td><code>mc_body_open</code></td><td><code>wp_body_open</code></td><td>action</td><td>HeadArgs</td><td>prints right after &lt;body&gt;.</td></tr>
+      <tr data-hook="mc_body_class"><td><code>mc_body_class</code></td><td><code>body_class</code></td><td>filter</td><td>Vec&lt;String&gt;, PageInfo</td><td>the classes of &lt;body&gt;.</td></tr>
+      <tr data-hook="mc_post_class"><td><code>mc_post_class</code></td><td><code>post_class</code></td><td>filter</td><td>Vec&lt;String&gt;, i64 (the post id)</td><td>the classes of one post.</td></tr>
+      <tr data-hook="mc_pre_document_title"><td><code>mc_pre_document_title</code></td><td><code>pre_get_document_title</code></td><td>filter</td><td>String (empty), PageInfo</td><td>a non-empty value replaces the whole title.</td></tr>
+      <tr data-hook="mc_document_title_separator"><td><code>mc_document_title_separator</code></td><td><code>document_title_separator</code></td><td>filter</td><td>String, PageInfo</td><td>the text between the title&#x27;s parts.</td></tr>
+      <tr data-hook="mc_document_title_parts"><td><code>mc_document_title_parts</code></td><td><code>document_title_parts</code></td><td>filter</td><td>TitleParts, PageInfo</td><td>the title, page number and site name before they are joined.</td></tr>
+      <tr data-hook="mc_document_title"><td><code>mc_document_title</code></td><td><code>document_title</code></td><td>filter</td><td>String, PageInfo</td><td>the finished &lt;title&gt; text.</td></tr>
+      <tr data-hook="mc_get_title_rss"><td><code>mc_get_title_rss</code></td><td><code>get_wp_title_rss</code></td><td>filter</td><td>String, PageInfo</td><td>the document title as the feed&#x27;s title, before mc_title_rss.</td></tr>
+      <tr data-hook="mc_title_rss"><td><code>mc_title_rss</code></td><td><code>wp_title_rss</code></td><td>filter</td><td>String, PageInfo</td><td>the feed channel title, as printed.</td></tr>
+      <tr data-hook="mc_the_title"><td><code>mc_the_title</code></td><td><code>the_title</code></td><td>filter</td><td>String, i64 (the post id)</td><td>a post&#x27;s title on its way to the page.</td></tr>
+      <tr data-hook="mc_the_content"><td><code>mc_the_content</code></td><td><code>the_content</code></td><td>filter</td><td>String, i64 (the post id)</td><td>a post&#x27;s body on its way to the page.</td></tr>
+      <tr data-hook="mc_the_excerpt"><td><code>mc_the_excerpt</code></td><td><code>the_excerpt</code></td><td>filter</td><td>String, i64 (the post id)</td><td>a post&#x27;s excerpt on its way to the page.</td></tr>
+      <tr data-hook="mc_robots"><td><code>mc_robots</code></td><td><code>wp_robots</code></td><td>filter</td><td>Vec&lt;String&gt;, PageInfo</td><td>the directives of the robots meta tag.</td></tr>
+      <tr data-hook="mc_template_redirect"><td><code>mc_template_redirect</code></td><td><code>template_redirect</code></td><td>action</td><td>TemplateRedirect</td><td>before the front-end template is chosen; a callback may redirect.</td></tr>
+      <tr data-hook="mc_admin_init"><td><code>mc_admin_init</code></td><td><code>admin_init</code></td><td>action</td><td>AdminInit</td><td>on each admin request.</td></tr>
+      <tr data-hook="mc_admin_menu"><td><code>mc_admin_menu</code></td><td><code>admin_menu</code></td><td>action</td><td>AdminMenu</td><td>when the admin menu is built; callbacks add pages.</td></tr>
+      <tr data-hook="mc_add_meta_boxes"><td><code>mc_add_meta_boxes</code></td><td><code>add_meta_boxes</code></td><td>action</td><td>MetaBoxes</td><td>when an editor opens; callbacks add boxes of fields.</td></tr>
+      <tr data-hook="mc_save_post"><td><code>mc_save_post</code></td><td><code>save_post</code></td><td>action</td><td>SavePost</td><td>after a post is saved from the admin or the REST API.</td></tr>
+      <tr data-hook="mc_rest_api_init"><td><code>mc_rest_api_init</code></td><td><code>rest_api_init</code></td><td>action</td><td>RestApiInit</td><td>once, before the first REST request is answered.</td></tr>
+      <tr data-hook="mc_user_register"><td><code>mc_user_register</code></td><td><code>user_register</code></td><td>action</td><td>UserRegister</td><td>once after a user is created from the admin&#x27;s Users screen.</td></tr>
+      <tr data-hook="mc_profile_update"><td><code>mc_profile_update</code></td><td><code>profile_update</code></td><td>action</td><td>ProfileUpdate</td><td>once after a user&#x27;s profile is saved (the profile page, in either admin theme, or the Users screen&#x27;s Edit User form).</td></tr>
+      <tr data-hook="mc_acf_load_value"><td><code>mc_acf_load_value</code></td><td><code>acf/load_value</code></td><td>filter</td><td>Value, FieldFilterArgs</td><td>a field&#x27;s value as it is read from its location, before it is formatted. The value, FieldFilterArgs.</td></tr>
+      <tr data-hook="mc_acf_format_value"><td><code>mc_acf_format_value</code></td><td><code>acf/format_value</code></td><td>filter</td><td>Value, FieldFilterArgs</td><td>a field&#x27;s value after its format (get_field&#x27;s default). The value, FieldFilterArgs.</td></tr>
+      <tr data-hook="mc_acf_update_value"><td><code>mc_acf_update_value</code></td><td><code>acf/update_value</code></td><td>filter</td><td>Value, FieldFilterArgs</td><td>a value before it is saved to its location (update_field). The value, FieldFilterArgs.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>WordPress names plugins may use</h2>
+  <p>A plugin written for WordPress may subscribe with the WordPress name for the events in the host's alias table (<code>HOOK_ALIASES</code> in <code>plugins/host.rs</code>, 30 names); the host maps the name to the <code>mc_</code> name first. A name that is not in the table is taken as written. The hooks that decide who may do what or carry a credential (<code>user_has_cap</code>, <code>map_meta_cap</code>, <code>authenticate</code>, <code>determine_current_user</code>, <code>check_password</code>, <code>auth_*</code> and more) cannot be subscribed to by a plugin: the subscription fails. See <a href="/docs/plugin-api">The plugin API</a>.</p>
+
+  <h2 id="verified">What was verified</h2>
+  <p>The table has 26 rows, one for each hook constant in <code>names.rs</code>, and the test <code>tests/code_match.rs</code> checks the hook name, the WordPress name and the kind of every row against the source. It was run against the <code>dev</code> branch of Mission Control. Firing each hook was not tested in this run, and neither was a plugin receiving one; that needs a built plugin.</p>
+@endsection

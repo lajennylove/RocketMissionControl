@@ -1,0 +1,32 @@
+@extends('layouts.app')
+
+@section('title')Theme supports@endsection
+@section('description')The supports list in theme.toml: which features a Mission Control theme can declare, and how they compare with add_theme_support in WordPress.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>A theme declares the features it supports in the <code>supports</code> array of <code>theme.toml</code>, where a WordPress theme calls <code>add_theme_support</code>. The values are in kebab case, as in WordPress. An unknown value is refused by name when the theme loads.</p>
+  <pre class="line-numbers"><code class="language-toml">supports = ["title-tag", "menus", "widgets", "post-thumbnails", "html5", "responsive-embeds"]</code></pre>
+
+  <table>
+    <thead><tr><th>Value</th><th>WordPress feature</th></tr></thead>
+    <tbody>
+      <tr><td><code>automatic-feed-links</code></td><td>Feed links in the head.</td></tr>
+      <tr><td><code>custom-background</code></td><td>A custom background.</td></tr>
+      <tr><td><code>custom-header</code></td><td>A custom header.</td></tr>
+      <tr><td><code>custom-logo</code></td><td>A site logo.</td></tr>
+      <tr><td><code>editor-styles</code></td><td>Styles for the editor.</td></tr>
+      <tr><td><code>html5</code></td><td>HTML5 markup.</td></tr>
+      <tr><td><code>menus</code></td><td>Navigation menus. Added for you when the theme declares <code>[menus]</code>.</td></tr>
+      <tr><td><code>post-formats</code></td><td>Post formats.</td></tr>
+      <tr><td><code>post-thumbnails</code></td><td>Featured images.</td></tr>
+      <tr><td><code>responsive-embeds</code></td><td>Responsive embeds.</td></tr>
+      <tr><td><code>title-tag</code></td><td>The theme leaves <code>&lt;title&gt;</code> to the site: print <code>@{{ $document_title }}</code>.</td></tr>
+      <tr><td><code>widgets</code></td><td>Widget areas. Added for you when the theme declares <code>[sidebars]</code>.</td></tr>
+    </tbody>
+  </table>
+  <p>Features that take arguments in WordPress (<code>html5</code>, <code>post-formats</code>, <code>custom-logo</code>) are plain flags here. Block-editor features are not listed, because Mission Control has no block editor. The theme's menu locations, widget areas and image sizes have their own tables, <code>[menus]</code>, <code>[sidebars]</code> and <code>[image_sizes]</code>. See <a href="/docs/themes">Theme structure</a>.</p>
+
+  <h2>What was verified</h2>
+  <p>The list above is the list the manifest parser accepts. The two shipped themes, whose <code>supports</code> arrays use these values, were activated on the fresh install and rendered. A value outside the list was not tried in this run.</p>
+@endsection

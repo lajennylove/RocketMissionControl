@@ -1,0 +1,35 @@
+@extends('layouts.app')
+
+@section('title')Writing@endsection
+@section('description')Write posts and pages in Mission Control: the editor, statuses, categories and tags, page templates, the trash, and how permalinks work.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Posts are at <code>/mc-admin/post</code> and pages at <code>/mc-admin/page</code>. Each custom post type you define has its own screen at <code>/mc-admin/&lt;post type&gt;</code>.</p>
+
+  <h2>Write a post</h2>
+  <p>Open <em>Posts &rsaquo; Add new</em> (<code>/mc-admin/post/new</code>). The form has:</p>
+  <ul>
+    <li><strong>Title</strong>, <strong>Slug</strong> (filled from the title), <strong>Content</strong> and <strong>Excerpt</strong>.</li>
+    <li><strong>Status</strong>: Draft, Pending, Private, Published or Scheduled. <strong>Date</strong> sets when a scheduled post goes live. <strong>Password</strong> protects the post.</li>
+    <li><strong>Author</strong>, <strong>Featured image</strong> and <strong>Sticky</strong>.</li>
+    <li><strong>Categories</strong>, with <em>Add New Category</em>, and <strong>Tags</strong>, with <em>Add New Tags</em> (separate tags with commas).</li>
+    <li>The SEO fields: title, description, canonical address, robots flags, and Open Graph and Twitter values.</li>
+  </ul>
+  <p>The content field is WordPress's classic editor (TinyMCE) with its Visual and Text tabs. <em>Add Media</em> opens a picker that uploads a file or inserts one from the <a href="/docs/media">media library</a>. Nothing is loaded from another site. Save with <em>Create</em> or <em>Save</em>; the form then opens the post's edit screen.</p>
+
+  <h2>Who may do what</h2>
+  <p>Administrators and editors publish anything. An author publishes their own posts. A contributor's <em>Published</em> is saved as <em>Pending</em>, and their HTML is filtered. When someone opens a post, it is locked to them for 150 seconds, renewed while the form is open. A second editor is told who is editing and may take over; the first editor's form then can no longer be saved.</p>
+
+  <h2>Pages and page templates</h2>
+  <p>Pages work like posts, with a <strong>Template</strong> field. The list holds <em>Default template</em> and every page template of the active theme. A theme file is a page template when its header has a <code>Template Name:</code> line. See <a href="/docs/themes#page-templates">Theme structure</a>.</p>
+
+  <h2>The trash</h2>
+  <p><em>Move to Trash</em> takes a post off the site at once: its address answers 404. The list then has a <em>Trash</em> view with <em>Restore</em> and <em>Delete</em>. A restored post comes back as a draft, as in WordPress, so publish it again to put it back on the site.</p>
+
+  <h2>Permalinks</h2>
+  <p>A new site uses plain addresses (<code>/?p=1</code>). On <em>Settings &rsaquo; Permalinks</em> choose <em>Post name</em>, or a custom structure such as <code>/%postname%/</code>. The change applies from the next request, and the old <code>?p=1</code> address redirects (301) to the new one. See <a href="/docs/settings">Settings</a>.</p>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install, as the administrator: a published post with a category and two tags was created through <code>POST /mc-admin/post</code>; with plain permalinks it answered at <code>/?p=1</code> and 404 at <code>/hello-codex/</code>; after setting the post name structure, <code>/hello-codex/</code> answered 200 with the post's title in <code>&lt;title&gt;</code> and <code>/?p=1</code> redirected to it. A page was created with a page template and rendered with it. The post went to the trash (404 on the front end), then came back as a draft.</p>
+@endsection

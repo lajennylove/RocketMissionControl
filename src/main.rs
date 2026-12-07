@@ -20,6 +20,22 @@ fn home() -> PropelView {
     views::render_page("home", &DocPage::new("/", "Home"))
 }
 
+/// The documentation pages. The address must be in the sidebar, so only the
+/// pages the navigation lists are served. A view's name uses `_` where the
+/// address has `-`, because a Propel view name is a path of identifiers.
+#[get("/docs/<page>")]
+fn docs(page: &str) -> Result<PropelView, (Status, PropelView)> {
+    let path = format!("/docs/{page}");
+
+    match nav::title(&path) {
+        Some(title) => Ok(views::render_page(
+            &format!("docs.{}", page.replace('-', "_")),
+            &DocPage::new(&path, &title),
+        )),
+        None => Err(not_found_page()),
+    }
+}
+
 fn not_found_page() -> (Status, PropelView) {
     (
         Status::NotFound,
@@ -63,7 +79,7 @@ fn sitemap() -> (ContentType, String) {
 #[launch]
 fn rocket() -> _ {
     rocket::build()
-        .mount("/", routes![home, robots, sitemap])
+        .mount("/", routes![home, docs, robots, sitemap])
         // Built assets: hashed files and copied images and fonts.
         .mount(
             "/build",

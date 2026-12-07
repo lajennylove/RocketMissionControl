@@ -1,0 +1,63 @@
+@extends('layouts.app')
+
+@section('title')The manifest@endsection
+@section('description')plugin.toml: every key, the permissions a plugin can ask for, and the rules for a plugin's slug.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>Every plugin has a <code>plugin.toml</code> at the top of its zip. It is read strictly: an unknown key, an unknown permission or a value of the wrong type is refused by name. The file may be at most 64 KiB.</p>
+
+  <h2>An example</h2>
+  <p>This is a manifest for a small plugin that keeps its own table and subscribes to a hook:</p>
+  <pre class="line-numbers"><code class="language-toml">slug = "acme-forms"
+name = "Acme Forms"
+version = "1.0.0"
+license = "GPL-2.0-or-later"
+requires = "0.1"
+description = "Collects form entries."
+permissions = ["hooks", "migrations"]</code></pre>
+  <p>The shipped <code>mail</code> plugin's manifest is a longer one, with <code>hosts</code> and <code>settings</code>.</p>
+
+  <h2>Keys</h2>
+  <table>
+    <thead><tr><th>Key</th><th>WordPress header</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>slug</code></td><td>The plugin's folder name</td><td>Required. Lowercase ASCII letters, digits and single <code>-</code>; starts with a letter, ends with a letter or digit; at most 32 bytes. It names the REST namespace <code>&lt;slug&gt;/v1</code> and prefixes table names (see <a href="/docs/plugin-migrations">Migrations</a>).</td></tr>
+      <tr><td><code>name</code></td><td>Plugin Name</td><td>Required.</td></tr>
+      <tr><td><code>version</code></td><td>Version</td><td>Required. A semantic version.</td></tr>
+      <tr><td><code>license</code></td><td>License</td><td>Required. Any licence is accepted.</td></tr>
+      <tr><td><code>license_uri</code>, <code>plugin_uri</code>, <code>author</code>, <code>author_uri</code>, <code>description</code></td><td>The same headers</td><td>Optional.</td></tr>
+      <tr><td><code>requires</code></td><td>Requires at least</td><td>The oldest plugin API version the plugin works with, written <code>"0.1"</code> or as a full version. Install and activation refuse a plugin that needs a newer API than the site has (now <code>0.1.0</code>).</td></tr>
+      <tr><td><code>permissions</code></td><td>None</td><td>What the plugin may do. Each at most once. See below.</td></tr>
+      <tr><td><code>hosts</code></td><td>None</td><td>The hosts the plugin may send HTTP requests to. Not empty exactly when <code>http</code> is granted. At most 64.</td></tr>
+      <tr><td><code>env</code></td><td>None</td><td>The environment variables the plugin may read. Not empty exactly when <code>env</code> is granted.</td></tr>
+      <tr><td><code>settings</code></td><td>None</td><td>The site settings the plugin may read with <code>config-get</code>. Not empty exactly when <code>settings</code> is granted. A secret is read only at the moment it is needed.</td></tr>
+      <tr><td><code>settings_url</code></td><td>None</td><td>The address of the plugin's own settings screen, <code>/mc-admin/&lt;name&gt;</code>. The Plugins screen links it as <em>Settings</em>.</td></tr>
+      <tr><td><code>capabilities</code>, <code>[grants]</code></td><td>None</td><td>The capabilities the plugin's post types and taxonomies add to the Roles screen, and which roles receive them on activation. An administrator receives every declared capability.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Reserved slugs</h2>
+  <p>The slugs <code>mc</code>, <code>wp</code>, <code>oembed</code>, <code>batch</code>, <code>mission-control</code> and <code>sqlite</code> are reserved, and so is any slug that starts with <code>mc-</code>, <code>wp-</code> or <code>sqlite-</code>. This keeps a plugin's REST namespace and tables apart from the core's.</p>
+
+  <h2>Permissions</h2>
+  <p>The permission names are in kebab case. The site owner sees them before activating, and the host links only the interfaces a manifest grants: a component that imports an interface it was not granted does not load, and the error names the import and the permission.</p>
+  <table>
+    <thead><tr><th>Permission</th><th>What it allows</th></tr></thead>
+    <tbody>
+      <tr><td><code>hooks</code></td><td>Subscribe to actions and filters, in <code>init</code>.</td></tr>
+      <tr><td><code>read-content</code></td><td>Read posts and post meta, with the acting user's capabilities.</td></tr>
+      <tr><td><code>write-content</code></td><td>Update posts and post meta, with the acting user's capabilities. It does not include reading.</td></tr>
+      <tr><td><code>migrations</code></td><td>Ship database tables, run on activation.</td></tr>
+      <tr><td><code>register-types</code></td><td>Register post types, taxonomies and field groups.</td></tr>
+      <tr><td><code>http</code></td><td>Send HTTP requests to the hosts listed in <code>hosts</code>, and only to them.</td></tr>
+      <tr><td><code>env</code></td><td>Read the environment variables listed in <code>env</code>.</td></tr>
+      <tr><td><code>smtp</code></td><td>Send mail through an SMTP server.</td></tr>
+      <tr><td><code>settings</code></td><td>Read the site settings listed in <code>settings</code>.</td></tr>
+      <tr><td><code>admin-pages</code>, <code>rest-routes</code>, <code>shortcodes</code>, <code>data-files</code></td><td>Accepted in a manifest, but the host has no interface for them yet, so a WebAssembly plugin cannot use them.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="verified">What was verified</h2>
+  <p>The keys, the permission names and the reserved slugs are those of the manifest parser in <code>crates/mission-control-core/src/plugins/manifest.rs</code> on the <code>dev</code> branch. The shipped <code>mail</code> plugin, whose manifest uses several of them, was activated on the fresh install. A new manifest was not written and loaded in this run, because that needs a built component.</p>
+@endsection

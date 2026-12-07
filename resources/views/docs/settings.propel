@@ -1,0 +1,37 @@
+@extends('layouts.app')
+
+@section('title')Settings@endsection
+@section('description')The Mission Control settings screens: General, Writing, Reading, Discussion, Media, Permalinks and Privacy, and how a value is saved.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>The settings are WordPress's, for administrators (the <code>manage_options</code> capability). Each screen saves WordPress's options and cleans every value with the same rules as the REST API's <code>/mc-json/mc/v2/settings</code>. A value those rules refuse is not saved, and the old value stays.</p>
+  <table>
+    <thead><tr><th>Screen</th><th>Address</th><th>What it sets</th></tr></thead>
+    <tbody>
+      <tr><td>General</td><td><code>/mc-admin/options-general</code></td><td>Site title, tagline, site and home addresses, admin email, new user default role, time zone, date and time formats, start of the week.</td></tr>
+      <tr><td>Writing</td><td><code>/mc-admin/options-writing</code></td><td>The default post category.</td></tr>
+      <tr><td>Reading</td><td><code>/mc-admin/options-reading</code></td><td>What the home page shows (latest posts, or a static page and a posts page), posts per page, feed length and whether feeds carry full text or an excerpt.</td></tr>
+      <tr><td>Discussion</td><td><code>/mc-admin/options-discussion</code></td><td>Comment limits and moderation words.</td></tr>
+      <tr><td>Media</td><td><code>/mc-admin/options-media</code></td><td>Thumbnail, medium and large image sizes.</td></tr>
+      <tr><td>Permalinks</td><td><code>/mc-admin/options-permalink</code></td><td>The address structure, and the category and tag bases.</td></tr>
+      <tr><td>Privacy</td><td><code>/mc-admin/options-privacy</code></td><td>The privacy policy page.</td></tr>
+    </tbody>
+  </table>
+  <p>A settings address such as <code>/mc-admin/options-general</code> redirects to the screen's edit form, <code>/mc-admin/options-general/1/edit</code>.</p>
+
+  <h2>Site title and time zone</h2>
+  <p>On General, saving a new <strong>Site Title</strong> changes the page title on the front end at once. Choose a time zone by name (for example <code>Europe/Paris</code>) so the offset follows daylight saving time.</p>
+
+  <h2>A static front page</h2>
+  <p>On Reading, choose <em>Homepage</em> for <em>Your homepage displays</em> and pick the page. The front page then renders that page through the theme's page templates. Choose <em>Latest posts</em> to go back.</p>
+
+  <h2>Permalinks</h2>
+  <p>The structure may contain <code>%postname%</code> and the other WordPress tags. A custom structure without a tag is refused. The category base and tag base apply from the next request.</p>
+
+  <h2>Not built yet</h2>
+  <p>Options for features Mission Control does not have yet (membership, site language, post formats, post by email and update services) are not on the screens.</p>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install: General saved a new title (the front end's <code>&lt;title&gt;</code> changed) and the <code>Europe/Paris</code> time zone (the form showed it selected); Permalinks saved <code>/%postname%/</code>; Reading set a static front page, which rendered the page, and was set back to latest posts. The Writing, Discussion, Media and Privacy screens answered 200 and were not saved in this run.</p>
+@endsection

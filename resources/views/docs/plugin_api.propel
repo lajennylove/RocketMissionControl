@@ -1,0 +1,64 @@
+@extends('layouts.app')
+
+@section('title')The plugin API@endsection
+@section('description')The WebAssembly interface of a Mission Control plugin: what the plugin exports, what it may import, the limits, and which hooks it may not subscribe to.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>The plugin API is the WIT package <code>mission-control:plugin@0.1.0</code>, in <code>wit/mission-control.wit</code>. A plugin is a component of the world <code>plugin</code>, or of <code>plugin-with-migrations</code> when it ships tables. Values that have a shape of their own cross the boundary as JSON text: a hook's payload, a filter's value and a meta value. The host bounds every string and refuses a call over a bound.</p>
+
+  <h2>What a plugin exports</h2>
+  <p>Every plugin exports the <code>handler</code> interface:</p>
+  <table>
+    <thead><tr><th>Function</th><th>When</th><th>WordPress</th></tr></thead>
+    <tbody>
+      <tr><td><code>init()</code></td><td>Every time the site loads the plugin: at every start, and when the owner activates it. No user is acting. Subscribe to hooks and register types here, and only here. An error stops the plugin and the owner is told.</td><td>The main plugin file</td></tr>
+      <tr><td><code>activate()</code></td><td>Once, when the owner activates the plugin, after <code>init</code>, with that user acting. An error refuses the activation.</td><td><code>register_activation_hook</code></td></tr>
+      <tr><td><code>deactivate()</code></td><td>Once, when the owner deactivates it. An error is logged and the plugin is deactivated anyway.</td><td><code>register_deactivation_hook</code></td></tr>
+      <tr><td><code>on-action(name, payload-json)</code></td><td>An action the plugin subscribed to fires. An error is logged and the other subscribers still run.</td><td>An <code>add_action</code> callback</td></tr>
+      <tr><td><code>apply-filter(name, value-json, args-json)</code></td><td>A filter the plugin subscribed to is applied. Return the new value as JSON of the same shape. An error, or a value that does not read back as the filter's type, keeps the value as it was. <code>args-json</code> is <code>[]</code> for every filter at this version.</td><td>An <code>add_filter</code> callback</td></tr>
+    </tbody>
+  </table>
+  <p>A plugin that ships tables also exports <code>migrations</code>. See <a href="/docs/plugin-migrations">Migrations</a>.</p>
+
+  <h2>What a plugin may import</h2>
+  <table>
+    <thead><tr><th>Interface</th><th>Permission</th><th>Functions</th></tr></thead>
+    <tbody>
+      <tr><td><code>logging</code></td><td>none</td><td><code>log(level, message)</code>. The levels are error, warn, info, debug and trace. A message over 4096 characters is cut, and control characters are escaped.</td></tr>
+      <tr><td><code>hooks</code></td><td><code>hooks</code></td><td><code>add-action(name, priority)</code> and <code>add-filter(name, priority)</code>. Only in <code>init</code>. Lower priority runs first, 10 is WordPress's default. At most 512 subscriptions; a name is 1 to 128 bytes of printable ASCII.</td></tr>
+      <tr><td><code>content-read</code></td><td><code>read-content</code></td><td><code>get-post(id)</code> and <code>get-post-meta(post-id, key)</code>. A post the acting user may not read is refused. A meta key that starts with <code>_</code> needs what writing it needs.</td></tr>
+      <tr><td><code>content-write</code></td><td><code>write-content</code></td><td><code>update-post(id, changes)</code> (title, content, excerpt), <code>set-post-meta</code> and <code>delete-post-meta</code>.</td></tr>
+      <tr><td><code>types</code></td><td><code>register-types</code></td><td><code>register-post-type</code>, <code>register-taxonomy</code> and <code>register-field-group</code>, each taking a JSON definition, in <code>init</code> only. At most 256 together.</td></tr>
+      <tr><td><code>http</code></td><td><code>http</code></td><td><code>http-request(request)</code>, to the hosts of the manifest only. At most 64 headers, 1 MiB of request body.</td></tr>
+      <tr><td><code>env</code></td><td><code>env</code></td><td><code>env-get(name)</code>, for the names the manifest lists.</td></tr>
+      <tr><td><code>config</code></td><td><code>settings</code></td><td><code>config-get(key)</code>, for the settings the manifest lists.</td></tr>
+      <tr><td><code>smtp</code></td><td><code>smtp</code></td><td><code>smtp-send(config, message-json)</code>. The password is the name of an environment variable, and an error never includes it.</td></tr>
+    </tbody>
+  </table>
+  <p>Content calls run with the capabilities of the acting user, or a visitor's when nobody is signed in. A call the user may not make fails with <code>forbidden</code>, and one for a missing post with <code>not-found</code>.</p>
+
+  <h2>Hooks a plugin may not subscribe to</h2>
+  <p>A plugin may subscribe to any hook, as in WordPress, except those that decide who may do what, carry a credential or switch a check off: <code>user_has_cap</code>, <code>map_meta_cap</code>, <code>authenticate</code>, <code>determine_current_user</code>, <code>check_password</code>, any name that starts with <code>auth_</code> and more. The subscription fails. A subscriber sees each payload and value, and a filter's new value is taken as given: it is not filtered again, for HTML or otherwise. This is why the deny list exists. A WordPress name in the host's alias table is mapped to its <code>mc_</code> name before the check. See <a href="/docs/hooks">Hook reference</a>.</p>
+
+  <h2>Limits</h2>
+  <table>
+    <thead><tr><th>Limit</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Fuel per call (about one unit per WebAssembly instruction)</td><td>1,000,000,000</td></tr>
+      <tr><td>Fuel per host call</td><td>1,000,000</td></tr>
+      <tr><td>Log per call</td><td>100 lines, 64 KiB</td></tr>
+      <tr><td>Memory</td><td>64 MiB</td></tr>
+      <tr><td>Component size</td><td>32 MiB</td></tr>
+      <tr><td>A payload or filter value</td><td>4 MiB of JSON</td></tr>
+      <tr><td>Nested plugin calls on one thread</td><td>4</td></tr>
+    </tbody>
+  </table>
+  <p>A plugin that traps or runs out of fuel is marked failed, its hooks and types are removed, and the owner is told. The call that failed returns, and a filter keeps the value it was given.</p>
+
+  <h2>Which hooks reach a plugin</h2>
+  <p>Subscriptions go through the host to the hook registry by name. The table on <a href="/docs/hooks">Hook reference</a> lists the hooks Mission Control fires. Whether a given hook delivers its payload to a WebAssembly subscriber was not tested end to end for this page; test the hook your plugin needs before relying on it.</p>
+
+  <h2 id="verified">What was verified</h2>
+  <p>The interfaces, functions and limits are taken from <code>wit/mission-control.wit</code> and <code>plugins/host.rs</code> on the <code>dev</code> branch. No plugin was built or run for this page. The shipped <code>mail</code> plugin was activated on the fresh install, which loads its component with the <code>hooks</code>, <code>http</code>, <code>smtp</code> and <code>settings</code> imports.</p>
+@endsection

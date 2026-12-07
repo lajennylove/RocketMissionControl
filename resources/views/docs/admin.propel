@@ -1,0 +1,42 @@
+@extends('layouts.app')
+
+@section('title')The admin@endsection
+@section('description')A tour of the Mission Control admin: signing in, the dashboard, the menu and what each screen is for.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>The admin is <a target="_new" rel="noopener" href="https://github.com/lajennylove/Ignite">Ignite's</a> panel, mounted at <code>/mc-admin</code>. It works on SQLite, MySQL, MariaDB and PostgreSQL. Screens, roles and capabilities follow WordPress, so what you know from WordPress carries over.</p>
+
+  <h2>Sign in and out</h2>
+  <p>Sign in at <code>/mc-admin/login</code> with your email address and password. <em>Sign out</em> is in the menu. The session lives in a cookie signed with <code>IGNITE_SECRET_KEY</code>.</p>
+
+  <h2>The dashboard</h2>
+  <p><code>/mc-admin</code> shows the <em>At a Glance</em> counts (posts, pages, categories, tags), an <em>Activity</em> box with the newest published posts, and <em>Quick Draft</em>, which saves a draft from the dashboard.</p>
+
+  <h2>The menu</h2>
+  <p>The menu groups the screens. What a user sees depends on their capabilities: a screen the user may not open has no menu entry, and opening it by address answers 403.</p>
+  <table>
+    <thead><tr><th>Menu</th><th>Address</th><th>For</th></tr></thead>
+    <tbody>
+      <tr><td>Posts, with Categories and Tags</td><td><code>/mc-admin/post</code>, <code>/category</code>, <code>/post_tag</code></td><td>See <a href="/docs/writing">Writing</a>.</td></tr>
+      <tr><td>Media</td><td><code>/mc-admin/attachment</code></td><td>See <a href="/docs/media">Media</a>.</td></tr>
+      <tr><td>Pages</td><td><code>/mc-admin/page</code></td><td>Pages, with page templates.</td></tr>
+      <tr><td>Appearance: Themes, Widgets, Menus</td><td><code>/mc-admin/themes</code>, <code>/widgets</code>, <code>/nav-menus</code></td><td>See <a href="/docs/themes">Themes</a>.</td></tr>
+      <tr><td>Plugins</td><td><code>/mc-admin/plugins</code></td><td>Install from a zip, activate, deactivate, delete. See <a href="/docs/plugins">Plugins</a>.</td></tr>
+      <tr><td>Users: Add New User, Your Profile, Roles</td><td><code>/mc-admin/users</code></td><td>See <a href="/docs/users">Users</a>.</td></tr>
+      <tr><td>Post Types, Taxonomies, Field Groups</td><td><code>/mc-admin/post-types</code>, <code>/taxonomies</code>, <code>/field-groups</code></td><td>Define your own content types and their fields.</td></tr>
+      <tr><td>Settings</td><td><code>/mc-admin/options-general</code> and six more</td><td>See <a href="/docs/settings">Settings</a>.</td></tr>
+      <tr><td>SEO</td><td><code>/mc-admin/seo-titles</code> and more</td><td>Titles, schemas, sitemaps, redirects and robots.txt.</td></tr>
+    </tbody>
+  </table>
+  <p>The same data is available to other programs through the <a href="/docs/rest-api">REST API</a>.</p>
+
+  <h2>Roles</h2>
+  <p>There are five roles, as in WordPress: administrator, editor, author, contributor and subscriber. Administrators and editors see every post and page. Authors and contributors see and edit only their own posts, and contributors cannot publish. A subscriber reaches the dashboard and their profile. An administrator changes a role's capabilities on <em>Users &rsaquo; Roles</em> (<code>/mc-admin/roles</code>), and the change applies from the next request.</p>
+
+  <h2>Health check and robots.txt</h2>
+  <p><code>/up</code> answers 200 when the site is running. <code>/robots.txt</code> disallows <code>/mc-admin/</code> and allows <code>/mc-admin/admin-ajax</code>.</p>
+
+  <h2>What was verified</h2>
+  <p>On the fresh install: sign-in; the dashboard, posts, pages, media, users, roles, themes, widgets, menus, plugins, categories and tags screens answered 200 for the administrator; a user with the author role got 200 for posts and media and 403 for pages, users, themes and settings; <code>/up</code> and <code>/robots.txt</code>.</p>
+@endsection

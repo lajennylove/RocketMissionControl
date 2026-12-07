@@ -1,0 +1,96 @@
+@extends('layouts.app')
+
+@section('title')REST API@endsection
+@section('description')Mission Control's REST API: the base address, authentication, every route, and the parameters and errors, in WordPress's shape.@endsection
+
+@section('content')
+  <h1>{{ $title }}</h1>
+  <p>The REST API follows the shape of WordPress's: controllers, <code>context</code>, <code>_fields</code>, <code>_embed</code>, paging headers and error bodies. The address and the namespace are Mission Control's own.</p>
+
+  <h2>The base</h2>
+  <table>
+    <thead><tr><th></th><th>Mission Control</th><th>WordPress</th></tr></thead>
+    <tbody>
+      <tr><td>Root</td><td><code>/mc-json/</code></td><td><code>/wp-json/</code></td></tr>
+      <tr><td>Core namespace</td><td><code>mc/v2</code></td><td><code>wp/v2</code></td></tr>
+      <tr><td>A plugin's namespace</td><td><code>/mc-json/&lt;slug&gt;/v1</code></td><td><code>/wp-json/&lt;ns&gt;/v1</code></td></tr>
+    </tbody>
+  </table>
+  <p>There is no <code>/wp-json</code>: it answers the theme's 404 page. <code>GET /mc-json/</code> is the index, with the namespaces and the routes registered at start. <code>GET /mc-json/mc/v2</code> is the core namespace's index. The plain form <code>/?rest_route=/mc/v2</code> works for the index and the namespace index only.</p>
+  <pre class="line-numbers"><code class="language-bash">curl -s http://127.0.0.1:8451/mc-json/mc/v2/posts</code></pre>
+
+  <h2>Authentication</h2>
+  <p>Reading public content needs none. To write, use an <em>application password</em> over HTTP Basic: create one on your profile page (<em>Users &rsaquo; Your Profile</em>) and send <code>Authorization: Basic base64(login:password)</code>, where the login is your email address or username. They work over HTTPS, or over plain HTTP when <code>MC_ENV=local</code>. Behind a proxy that ends TLS, list the proxy in <code>MC_TRUSTED_PROXIES</code> so its <code>X-Forwarded-Proto</code> is believed. Credentials that are sent and wrong end the request with 401. Cookie and nonce authentication, WordPress's way for code inside the admin, is not built.</p>
+  <p>A request that needs a user and has none answers 401, in WordPress's error shape:</p>
+  <pre class="line-numbers"><code class="language-bash">curl -s -X POST http://127.0.0.1:8451/mc-json/mc/v2/posts -H 'Content-Type: application/json' -d '{"title":"x"}'</code></pre>
+  <pre class="line-numbers"><code class="language-json">{"code":"rest_cannot_create","data":{"status":401},"message":"Sorry, you are not allowed to do that."}</code></pre>
+
+  <h2>Routes</h2>
+  <p><code>{base}</code> is the REST base of a post type or a taxonomy: <code>posts</code>, <code>pages</code>, <code>categories</code>, <code>tags</code>, or the base of a custom type or taxonomy that is shown in REST. Fixed bases (<code>media</code>, <code>users</code>, <code>types</code>, <code>search</code>, <code>settings</code>, <code>seo</code>) rank before <code>{base}</code>. Any other path under <code>/mc-json/</code> answers 404 <code>rest_no_route</code>.</p>
+  <table id="route-table">
+    <thead><tr><th>Method</th><th>Route</th><th>What</th></tr></thead>
+    <tbody>
+      <tr data-route="GET /mc-json/mc/v2/media"><td><code>GET</code></td><td><code>/mc-json/mc/v2/media</code></td><td>Media: GET lists attachments, POST uploads a file.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/media"><td><code>POST</code></td><td><code>/mc-json/mc/v2/media</code></td><td>Media: GET lists attachments, POST uploads a file.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/media/{id}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/media/{id}</code></td><td>One attachment: read, update (title, caption, description, alt_text, post), or delete (needs force=true).</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/media/{id}"><td><code>POST</code></td><td><code>/mc-json/mc/v2/media/{id}</code></td><td>One attachment: read, update (title, caption, description, alt_text, post), or delete (needs force=true).</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/media/{id}"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/media/{id}</code></td><td>One attachment: read, update (title, caption, description, alt_text, post), or delete (needs force=true).</td></tr>
+      <tr data-route="PATCH /mc-json/mc/v2/media/{id}"><td><code>PATCH</code></td><td><code>/mc-json/mc/v2/media/{id}</code></td><td>One attachment: read, update (title, caption, description, alt_text, post), or delete (needs force=true).</td></tr>
+      <tr data-route="DELETE /mc-json/mc/v2/media/{id}"><td><code>DELETE</code></td><td><code>/mc-json/mc/v2/media/{id}</code></td><td>One attachment: read, update (title, caption, description, alt_text, post), or delete (needs force=true).</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/search"><td><code>GET</code></td><td><code>/mc-json/mc/v2/search</code></td><td>Search posts and terms.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/llms"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/llms</code></td><td>The llms.txt settings.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/seo/llms"><td><code>POST</code></td><td><code>/mc-json/mc/v2/seo/llms</code></td><td>The llms.txt settings.</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/seo/llms"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/seo/llms</code></td><td>The llms.txt settings.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/posts/{id}/schemas"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/posts/{id}/schemas</code></td><td>The structured-data schemas of one post.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/seo/posts/{id}/schemas"><td><code>POST</code></td><td><code>/mc-json/mc/v2/seo/posts/{id}/schemas</code></td><td>The structured-data schemas of one post.</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/seo/posts/{id}/schemas"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/seo/posts/{id}/schemas</code></td><td>The structured-data schemas of one post.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/redirects"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/redirects</code></td><td>List and create redirects.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/seo/redirects"><td><code>POST</code></td><td><code>/mc-json/mc/v2/seo/redirects</code></td><td>List and create redirects.</td></tr>
+      <tr data-route="DELETE /mc-json/mc/v2/seo/redirects/{id}"><td><code>DELETE</code></td><td><code>/mc-json/mc/v2/seo/redirects/{id}</code></td><td>Delete a redirect.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/robots"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/robots</code></td><td>The robots.txt settings.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/seo/robots"><td><code>POST</code></td><td><code>/mc-json/mc/v2/seo/robots</code></td><td>The robots.txt settings.</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/seo/robots"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/seo/robots</code></td><td>The robots.txt settings.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/sitemaps"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/sitemaps</code></td><td>The XML sitemap settings and status.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/seo/titles"><td><code>GET</code></td><td><code>/mc-json/mc/v2/seo/titles</code></td><td>The title and meta templates.</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/seo/titles"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/seo/titles</code></td><td>The title and meta templates.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/settings"><td><code>GET</code></td><td><code>/mc-json/mc/v2/settings</code></td><td>The site settings. Needs manage_options.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/settings"><td><code>POST</code></td><td><code>/mc-json/mc/v2/settings</code></td><td>The site settings. Needs manage_options.</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/settings"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/settings</code></td><td>The site settings. Needs manage_options.</td></tr>
+      <tr data-route="PATCH /mc-json/mc/v2/settings"><td><code>PATCH</code></td><td><code>/mc-json/mc/v2/settings</code></td><td>The site settings. Needs manage_options.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/statuses"><td><code>GET</code></td><td><code>/mc-json/mc/v2/statuses</code></td><td>Post statuses.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/statuses/{name}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/statuses/{name}</code></td><td>One post status.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/taxonomies"><td><code>GET</code></td><td><code>/mc-json/mc/v2/taxonomies</code></td><td>Taxonomies shown in the REST API.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/taxonomies/{name}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/taxonomies/{name}</code></td><td>One taxonomy.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/types"><td><code>GET</code></td><td><code>/mc-json/mc/v2/types</code></td><td>Post types shown in the REST API.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/types/{name}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/types/{name}</code></td><td>One post type.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/users"><td><code>GET</code></td><td><code>/mc-json/mc/v2/users</code></td><td>List users. Read only.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/users/me"><td><code>GET</code></td><td><code>/mc-json/mc/v2/users/me</code></td><td>The current user, or 401 rest_not_logged_in.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/users/{id}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/users/{id}</code></td><td>One user. Read only.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/{base}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/{base}</code></td><td>A post type or taxonomy by its REST base (posts, pages, categories, tags, or a custom one): GET lists, POST creates.</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/{base}"><td><code>POST</code></td><td><code>/mc-json/mc/v2/{base}</code></td><td>A post type or taxonomy by its REST base (posts, pages, categories, tags, or a custom one): GET lists, POST creates.</td></tr>
+      <tr data-route="GET /mc-json/mc/v2/{base}/{id}"><td><code>GET</code></td><td><code>/mc-json/mc/v2/{base}/{id}</code></td><td>One post or term: GET reads, POST, PUT and PATCH update, DELETE deletes (force=true bypasses the trash; terms need it).</td></tr>
+      <tr data-route="POST /mc-json/mc/v2/{base}/{id}"><td><code>POST</code></td><td><code>/mc-json/mc/v2/{base}/{id}</code></td><td>One post or term: GET reads, POST, PUT and PATCH update, DELETE deletes (force=true bypasses the trash; terms need it).</td></tr>
+      <tr data-route="PUT /mc-json/mc/v2/{base}/{id}"><td><code>PUT</code></td><td><code>/mc-json/mc/v2/{base}/{id}</code></td><td>One post or term: GET reads, POST, PUT and PATCH update, DELETE deletes (force=true bypasses the trash; terms need it).</td></tr>
+      <tr data-route="PATCH /mc-json/mc/v2/{base}/{id}"><td><code>PATCH</code></td><td><code>/mc-json/mc/v2/{base}/{id}</code></td><td>One post or term: GET reads, POST, PUT and PATCH update, DELETE deletes (force=true bypasses the trash; terms need it).</td></tr>
+      <tr data-route="DELETE /mc-json/mc/v2/{base}/{id}"><td><code>DELETE</code></td><td><code>/mc-json/mc/v2/{base}/{id}</code></td><td>One post or term: GET reads, POST, PUT and PATCH update, DELETE deletes (force=true bypasses the trash; terms need it).</td></tr>
+    </tbody>
+  </table>
+  <p>The routes of a plugin are listed in the index when the plugin registers them. A WebAssembly plugin has no way to register REST routes yet (the <code>rest-routes</code> permission exists in the manifest).</p>
+
+  <h2>Parameters and headers</h2>
+  <table>
+    <thead><tr><th>Name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>context</code></td><td><code>view</code> (default), <code>embed</code> or <code>edit</code>. <code>edit</code> needs the right capability.</td></tr>
+      <tr><td><code>_fields</code></td><td>Keep only the keys named, as in <code>?_fields=id,slug,status</code>.</td></tr>
+      <tr><td><code>_embed</code></td><td>Embed linked resources such as a post's author and featured media.</td></tr>
+      <tr><td><code>page</code>, <code>per_page</code></td><td>Paging. <code>per_page</code> is 1 to 100, default 10.</td></tr>
+      <tr><td><code>search</code>, <code>include</code>, <code>exclude</code>, <code>offset</code>, <code>order</code>, <code>orderby</code>, <code>slug</code>, <code>status</code></td><td>As WordPress. Posts list <code>publish</code> by default.</td></tr>
+    </tbody>
+  </table>
+  <p>Lists answer with <code>X-MC-Total</code> and <code>X-MC-TotalPages</code> (WordPress's <code>X-WP-Total</code> and <code>X-WP-TotalPages</code>). A write that creates answers 201. Errors have WordPress's body and codes: <code>code</code>, <code>message</code> and <code>data.status</code>. A server failure is 500 <code>internal_server_error</code> and the cause goes to the log, never to the client.</p>
+  <p>A post's JSON has WordPress's keys (<code>id</code>, <code>date</code>, <code>slug</code>, <code>status</code>, <code>type</code>, <code>link</code>, <code>title</code>, <code>content</code>, <code>excerpt</code>, <code>author</code>, <code>featured_media</code>, <code>meta</code>, <code>_links</code> and more). Saving a post through the API fires <a href="/docs/hooks"><code>mc_save_post</code></a>. Users are read only: there is no create, update or delete for users.</p>
+
+  <h2 id="verified">What was verified</h2>
+  <p>The route table has one row for every <code>#[rocket::get]</code>, <code>post</code>, <code>put</code>, <code>patch</code> and <code>delete</code> route with a path under <code>/mc-json/</code> in <code>crates/mission-control/src/rest</code>, apart from the <code>/mc-json/&lt;_..&gt;</code> catch-alls. The test <code>tests/code_match.rs</code> compares the two. On the fresh install these requests answered as described: the index, the namespace index, <code>types</code>, <code>taxonomies</code>, <code>statuses</code>, <code>pages</code>, <code>categories</code>, <code>tags</code>, <code>users</code> and <code>search</code> answered 200 to a visitor; <code>users/me</code>, <code>settings</code>, <code>seo/robots</code> and <code>seo/sitemaps</code> answered 401; an unauthenticated <code>POST</code> to <code>posts</code> gave the error above; <code>/wp-json/</code> answered 404; the list carried <code>X-MC-Total</code>. Writing with an application password was not run.</p>
+@endsection
