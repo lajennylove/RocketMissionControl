@@ -32,7 +32,7 @@
     <li><code>author-{nicename}</code> is not tried: only the user's id is known to the loader.</li>
     <li>The privacy policy page has no template of its own; it is a page like any other.</li>
     <li>The deprecated <code>paged</code> template and embed templates are not used.</li>
-    <li>A name with <code>/</code> (other than a page template's one folder), <code>\</code>, <code>..</code> or a control character is dropped.</li>
+    <li>A name with <code>/</code> (other than a page template's one folder), <code>\</code>, <code>:</code>, <code>..</code>, an empty or <code>.</code> segment, or a control character is dropped.</li>
   </ul>
 
   <h2>What was verified</h2>
