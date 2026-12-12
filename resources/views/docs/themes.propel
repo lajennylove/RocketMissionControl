@@ -116,7 +116,7 @@ footer = "Footer"</code></pre>
   <p>A theme with <code>package.json</code> and <code>vite.config.js</code> builds its assets with Vite. In the theme's folder:</p>
   <pre class="line-numbers"><code class="language-bash">npm install
 npm run build</code></pre>
-  <p><code>npm run dev</code> starts the Vite dev server instead. The build writes <code>public/build/</code> and copies <code>resources/images</code> and <code>resources/fonts</code> into <code>public/build/resources</code>. Reference a built file with <code>@{{ asset('resources/images/x.svg') }}</code>. A theme works unbuilt; its CSS is simply missing. Built files are served at once, without a restart.</p>
+  <p><code>npm run dev</code> starts the Vite dev server instead. The build writes <code>public/build/</code> and copies <code>resources/images</code> and <code>resources/fonts</code> into <code>public/build/resources</code>. Reference a built file with <code>@{{ asset('resources/images/x.svg') }}</code>. A theme works unbuilt; its CSS is simply missing. Built files are served as soon as the build finishes, but the page head links the built CSS only after the server restarts.</p>
 
   <h2>Activate a theme</h2>
   <p>On <em>Appearance &rsaquo; Themes</em> (<code>/mc-admin/themes</code>) each theme is a card with <em>Activate</em> and <em>Live Preview</em>. Activating stores the <code>stylesheet</code> option and the front end changes at once. A new site starts with <code>twentytwentysix</code>.</p>
