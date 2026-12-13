@@ -29,7 +29,7 @@
 author = "RocketBoost"
 author_uri = "https://rocketboost.rs"
 version = "1.0.0"
-description = "The default theme shipped with Mission Control."
+description = "The default theme shipped with Mission Control: a clean, readable blog layout built with Propel views, Tailwind CSS and Vite."
 license = "GPL-2.0-or-later"
 requires = "0.1"
 supports = ["title-tag", "menus", "widgets", "post-thumbnails", "html5", "responsive-embeds"]
@@ -55,10 +55,10 @@ footer = "Footer"</code></pre>
       <tr><td><code>[image_sizes]</code></td><td><code>name = { width = 1200, height = 800, crop = true }</code>.</td><td><code>add_image_size</code></td></tr>
     </tbody>
   </table>
-  <p>Menu location and widget area ids are lowercase letters, digits and <code>_</code>, starting with a letter or <code>_</code>, because a Propel path cannot read a <code>-</code>.</p>
+  <p>Menu location and widget area ids are lowercase letters, digits and <code>_</code>, starting with a letter or <code>_</code>, because a Propel path cannot read a <code>-</code>. At most 64 characters.</p>
 
   <h2>The layout contract</h2>
-  <p>Every layout must print three values that Mission Control prepares, as a WordPress theme calls <code>wp_head()</code>, <code>wp_body_open()</code> and <code>wp_footer()</code>. Print them raw, not escaped, or the tags show as text:</p>
+  <p>Every layout must print <code>$head</code> and <code>$footer</code>, as a WordPress theme calls <code>wp_head()</code> and <code>wp_footer()</code>, and should print <code>$body_open</code>, as it calls <code>wp_body_open()</code>. Print them raw, not escaped, or the tags show as text:</p>
   <table>
     <thead><tr><th>Variable</th><th>Where</th><th>WordPress</th></tr></thead>
     <tbody>
@@ -67,7 +67,7 @@ footer = "Footer"</code></pre>
       <tr><td><code>$footer</code></td><td>Just before <code>&lt;/body&gt;</code>. Required.</td><td><code>wp_footer()</code></td></tr>
     </tbody>
   </table>
-  <p>The layout of the <code>default</code> theme is a complete example:</p>
+  <p>This is the <code>default</code> theme's layout with its skip link and comments left out, so the parts the contract names stand out:</p>
   <pre class="line-numbers"><code class="language-blade">&lt;!doctype html&gt;
 &lt;html lang="@{{ $site.language }}"&gt;
   &lt;head&gt;
@@ -116,7 +116,7 @@ footer = "Footer"</code></pre>
   <p>A theme with <code>package.json</code> and <code>vite.config.js</code> builds its assets with Vite. In the theme's folder:</p>
   <pre class="line-numbers"><code class="language-bash">npm install
 npm run build</code></pre>
-  <p><code>npm run dev</code> starts the Vite dev server instead. The build writes <code>public/build/</code> and copies <code>resources/images</code> and <code>resources/fonts</code> into <code>public/build/resources</code>. Reference a built file with <code>@{{ asset('resources/images/x.svg') }}</code>. A theme works unbuilt; its CSS is simply missing. Built files are served at once, without a restart.</p>
+  <p><code>npm run dev</code> starts the Vite dev server instead. The build writes <code>public/build/</code> and copies <code>resources/images</code> and <code>resources/fonts</code> into <code>public/build/resources</code>. Reference a built file with <code>@{{ asset('resources/images/x.svg') }}</code>. A theme works unbuilt; its CSS is simply missing. Built files are served as soon as the build finishes, but the page head links the built CSS only after the server restarts.</p>
 
   <h2>Activate a theme</h2>
   <p>On <em>Appearance &rsaquo; Themes</em> (<code>/mc-admin/themes</code>) each theme is a card with <em>Activate</em> and <em>Live Preview</em>. Activating stores the <code>stylesheet</code> option and the front end changes at once. A new site starts with <code>twentytwentysix</code>.</p>

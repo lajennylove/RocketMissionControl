@@ -41,7 +41,7 @@ template = "twentytwentysix"</code></pre>
     <li><code>@@extends</code> and <code>@@include</code> look in the child, then in the parent, and nowhere else on disk.</li>
     <li>The Template field of the page form lists the child's page templates and the parent's. A child file with the same name replaces the parent's.</li>
   </ul>
-  <p>A child theme does not need a <code>screenshot.png</code>, but without one its card on the Themes screen is blank.</p>
+  <p>A child theme does not need a <code>screenshot.png</code>, but without one its card on the Themes screen shows the “No screenshot” placeholder.</p>
 
   <h2>What was verified</h2>
   <p>The example above was created on the fresh install and activated. A post then rendered the child's <code>single</code> (<em>Child theme single template.</em>) inside the parent's layout, and the home page still rendered. The Landing template was not listed on the page form until the site was restarted, and after the restart a page using it rendered <em>Landing template.</em> A child theme with no assets has nothing to build.</p>
